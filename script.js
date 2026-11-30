@@ -1359,6 +1359,124 @@ cyl(0.06, 0.07, 0.3, C.pearl, -1.7, 1.5, -2.58);
   ball(0.05, 0.08, 0.05, C.pink, -1.7 + dx, 1.98 + i * 0.03, -2.58);
 });
 
+// Xícara creme com moranguinhos, chocolate quente, marshmallows, pires lilás e fumaça animada
+const mugGroup = new THREE.Group();
+const steamPuffs = [];
+
+// 1) Pires xadrez lilás pastel suave (LatheGeometry com borda levemente levantada)
+const saucerTex = canvasTex(256, 256, (g, w, h) => {
+  g.fillStyle = '#EFE3F5'; g.fillRect(0, 0, w, h);
+  g.fillStyle = 'rgba(210, 178, 224, 0.42)';
+  for (let i = 0; i < w; i += 24) {
+    g.fillRect(i, 0, 12, h);
+    g.fillRect(0, i, w, 12);
+  }
+});
+const saucerPts = [
+  new THREE.Vector2(0.0, 0.0),
+  new THREE.Vector2(0.09, 0.0),
+  new THREE.Vector2(0.145, 0.018),
+  new THREE.Vector2(0.147, 0.024),
+  new THREE.Vector2(0.088, 0.009),
+  new THREE.Vector2(0.0, 0.009)
+];
+const saucerMesh = new THREE.Mesh(
+  new THREE.LatheGeometry(saucerPts, 32),
+  new THREE.MeshStandardMaterial({ map: saucerTex, roughness: 0.32, metalness: 0.04 })
+);
+saucerMesh.castShadow = true; saucerMesh.receiveShadow = true;
+mugGroup.add(saucerMesh);
+
+// 2) Xícara cônica arredondada creme brilhante com estampa de mini moranguinhos rosa
+const mugTex = canvasTex(512, 256, (g, w, h) => {
+  g.fillStyle = '#F7F3CE'; g.fillRect(0, 0, w, h);
+  // Padrão delicado de mini moranguinhos rosa com folhinha verde
+  const dots = [
+    [45, 70], [115, 115], [185, 62], [255, 130], [325, 75], [395, 118], [465, 68],
+    [75, 175], [150, 200], [220, 165], [295, 205], [365, 172], [435, 202]
+  ];
+  dots.forEach(([sx, sy]) => {
+    g.fillStyle = '#F28B8C';
+    g.beginPath(); g.arc(sx, sy, 5.2, 0, Math.PI * 2); g.fill();
+    g.fillStyle = '#92BE85';
+    g.beginPath(); g.ellipse(sx, sy - 5, 4.5, 2.2, 0, 0, Math.PI * 2); g.fill();
+  });
+});
+const mugPts = [
+  new THREE.Vector2(0.0, 0.008),
+  new THREE.Vector2(0.068, 0.008),
+  new THREE.Vector2(0.092, 0.025),
+  new THREE.Vector2(0.098, 0.065),
+  new THREE.Vector2(0.088, 0.115),
+  new THREE.Vector2(0.072, 0.162),
+  new THREE.Vector2(0.066, 0.165),
+  new THREE.Vector2(0.062, 0.158),
+  new THREE.Vector2(0.068, 0.115),
+  new THREE.Vector2(0.066, 0.022),
+  new THREE.Vector2(0.0, 0.022)
+];
+const mugMat = new THREE.MeshStandardMaterial({ map: mugTex, roughness: 0.24, metalness: 0.04 });
+const mugMesh = new THREE.Mesh(new THREE.LatheGeometry(mugPts, 32), mugMat);
+mugMesh.castShadow = true; mugMesh.receiveShadow = true;
+mugGroup.add(mugMesh);
+
+// Alça arredondada creme na lateral direita
+const mugHandleCurve = new THREE.CatmullRomCurve3([
+  new THREE.Vector3(0.073, 0.132, 0),
+  new THREE.Vector3(0.118, 0.132, 0),
+  new THREE.Vector3(0.125, 0.088, 0),
+  new THREE.Vector3(0.092, 0.048, 0)
+]);
+const mugHandle = new THREE.Mesh(
+  new THREE.TubeGeometry(mugHandleCurve, 18, 0.013, 10, false),
+  createMat(0xF7F3CE, 0.24, 0.04)
+);
+mugHandle.castShadow = true;
+mugGroup.add(mugHandle);
+
+// 3) Chocolate quente dentro da xícara + 4 marshmallows brancos boiando
+const cocoa = new THREE.Mesh(
+  new THREE.CylinderGeometry(0.066, 0.066, 0.012, 24),
+  createMat(0x522F26, 0.18, 0.04)
+);
+cocoa.position.y = 0.138;
+mugGroup.add(cocoa);
+
+const marshGeo = new RoundedBoxGeometry(0.028, 0.022, 0.026, 2, 0.007);
+const marshMat = createMat(0xFFFDFB, 0.85, 0);
+[
+  [-0.022, 0.144, 0.014, [0.15, 0.3, -0.1]],
+  [0.022, 0.143, 0.016, [-0.1, -0.4, 0.18]],
+  [0.002, 0.144, -0.022, [0.2, 0.1, 0.12]],
+  [0.030, 0.142, -0.010, [-0.18, 0.5, -0.15]]
+].forEach(([mx, my, mz, mr]) => {
+  const m = new THREE.Mesh(marshGeo, marshMat);
+  m.position.set(mx, my, mz);
+  m.rotation.set(mr[0], mr[1], mr[2]);
+  m.castShadow = true;
+  mugGroup.add(m);
+});
+
+// 4) Fumaça animada (sobe em movimento sinuoso e vai desaparecendo aos poucos)
+const steamTex = canvasTex(64, 64, (g, w, h) => {
+  const gr = g.createRadialGradient(32, 32, 4, 32, 32, 30);
+  gr.addColorStop(0, 'rgba(255,255,255,0.85)');
+  gr.addColorStop(0.55, 'rgba(255,255,255,0.35)');
+  gr.addColorStop(1, 'rgba(255,255,255,0)');
+  g.fillStyle = gr; g.fillRect(0, 0, w, h);
+});
+for (let i = 0; i < 6; i++) {
+  const sm = new THREE.SpriteMaterial({ map: steamTex, transparent: true, opacity: 0.45, depthWrite: false });
+  const sp = new THREE.Sprite(sm);
+  sp.userData = { offset: i / 6, baseX: (i % 2 ? 0.012 : -0.012), baseZ: ((i % 3) - 1) * 0.012 };
+  mugGroup.add(sp);
+  steamPuffs.push(sp);
+}
+
+mugGroup.position.set(-1.52, 1.35, -1.95); // perto do teclado/gabinete, fora do mousepad
+mugGroup.rotation.y = -0.35;
+roomGroup.add(mugGroup);
+
 // Estante baixa arredondada verde-sálvia e creme com livros (Sobre Mim)
 const shelfGroup = new THREE.Group();
 const SH_GREEN = 0x99B791;
@@ -1672,6 +1790,19 @@ function animate() {
       b.material.emissiveIntensity = 1.65 + Math.sin(t * 2.4 + b.userData.phase) * 0.35;
     });
   }
+  // Fumaça da xícara subindo, abrindo e desaparecendo suavemente
+  steamPuffs.forEach((sp) => {
+    const p = (t * 0.24 + sp.userData.offset) % 1;
+    sp.position.set(
+      sp.userData.baseX + Math.sin(t * 1.8 + sp.userData.offset * 6) * 0.022 + p * 0.04,
+      0.165 + p * 0.22,
+      sp.userData.baseZ + Math.cos(t * 1.5 + sp.userData.offset * 6) * 0.014
+    );
+    const sc = 0.045 + p * 0.085;
+    sp.scale.set(sc, sc * 1.15, 1);
+    // Aparece suave no começo e desaparece ao subir
+    sp.material.opacity = Math.sin(p * Math.PI) * 0.55;
+  });
 
   // Raycast só quando o ponteiro se move (otimização)
   if (pointerMoved) {
