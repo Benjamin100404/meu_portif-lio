@@ -18,20 +18,26 @@ const PORTFOLIO_DATA = {
           <a class="project-link" href="https://cmkt-six.vercel.app/" target="_blank" rel="noopener">ABRIR SITE ↗</a>
         </div>
       </div>`
-  },  sobre: {
+  }, sobre: {
     icon: '📚',
     title: 'README_BENJAMIN.TXT',
     html: `
-      <p>Olá! Eu sou <strong>Benjamin Brito</strong>, desenvolvedor focado em <strong>Front-End</strong>, apaixonado por unir código limpo e design interativo.</p>
+      <p>Olá! Me chamo <strong>Benjamin</strong> e sou desenvolvedor <strong>Front-End</strong>, com foco em designs criativos e códigos limpos.</p>
       <br>
       <div class="project-card" style="background:#F4F8FF;">
         <h3>🎓 Formação</h3>
+        <p style="margin-top:8px;">Sou formado em <strong>Análise e Desenvolvimento de Sistemas</strong> pela <strong>Universidade Paulista</strong>.</p>
+      </div>
+      <br>
+      <div class="project-card">
+        <h3>✨ Como me inspiro</h3>
         <ul style="margin-left:18px;margin-top:8px;">
-          <li><strong>Análise e Desenvolvimento de Sistemas (ADS)</strong> — finalizando o último semestre.</li>
-          <li><strong>Foco:</strong> interfaces modernas, responsivas e acessíveis.</li>
+          <li><strong>Moda & Cultura Pop</strong> — referências visuais retrô, pixel art, Y2K e design interativo.</li>
+          <li><strong>Games & Mundos Criativos</strong> — observando interfaces, cores e experiências de usuário fora do comum.</li>
+          <li><strong>Exploração Visual</strong> — testando novas paletas, microinterações e ideias diferentes a cada projeto.</li>
         </ul>
       </div>`
-  },  skills: {
+  }, skills: {
     icon: '📱',
     title: 'INVENTARIO_SKILLS.SYS',
     html: `
@@ -473,136 +479,186 @@ rug.scale.set(0.65, 0.4, 0.65);
 rug.position.set(-0.85, 0.065, -0.85);
 roomGroup.add(rug);
 
-// Almofada-flor rosa
-const flower = new THREE.Group();
-for (let i = 0; i < 6; i++) {
-  const a = (i / 6) * Math.PI * 2;
-  const petal = new THREE.Mesh(puffGeo, createMat(C.pink, 0.95, 0));
-  petal.scale.set(0.2, 0.06, 0.2);
-  petal.position.set(Math.cos(a) * 0.24, 0, Math.sin(a) * 0.24);
-  flower.add(petal);
+// ----- Cinnamoroll dormindo na lua crescente (fiel ao 3D, no lugar do tapete de flor e do gato) -----
+const cinnaSpot = new THREE.Group();
+const CINNA_WHITE = 0xFFFDFB;
+const CINNA_HAT = 0x9BB7DC;
+const CINNA_MOON = 0xFBE69B;
+const CINNA_STAR = 0xFDE896;
+
+const cinnaMat = createMat(CINNA_WHITE, 0.78, 0.02);
+const hatMat = createMat(CINNA_HAT, 0.72, 0.02);
+const moonMat = createMat(CINNA_MOON, 0.75, 0.02);
+const starMat = new THREE.MeshStandardMaterial({
+  color: CINNA_STAR, emissive: 0xF7D76E, emissiveIntensity: 0.28, roughness: 0.65, metalness: 0.02
+});
+
+// 1) Lua crescente amarela fofinha (berço 3D feito com tubo curvo de espessura variável)
+const moonCurve = new THREE.CatmullRomCurve3([
+  new THREE.Vector3(-0.04, 0.68, -0.02),
+  new THREE.Vector3(-0.22, 0.52, -0.02),
+  new THREE.Vector3(-0.26, 0.28, 0.0),
+  new THREE.Vector3(-0.14, 0.11, 0.02),
+  new THREE.Vector3(0.08, 0.08, 0.03),
+  new THREE.Vector3(0.28, 0.16, 0.02),
+  new THREE.Vector3(0.39, 0.30, 0.0)
+]);
+const moonPts = moonCurve.getPoints(36);
+moonPts.forEach((pt, idx) => {
+  const t = idx / (moonPts.length - 1);
+  // Mais gordinha no meio e afinando nas duas pontas da lua crescente
+  const r = 0.032 + Math.sin(t * Math.PI) * 0.125;
+  const seg = new THREE.Mesh(new THREE.SphereGeometry(r, 18, 14), moonMat);
+  seg.position.copy(pt);
+  seg.scale.set(1, 0.92, 0.85);
+  seg.castShadow = true;
+  seg.receiveShadow = true;
+  cinnaSpot.add(seg);
+});
+
+// Estrelinha amarela pendurada na ponta superior da lua
+const starPivot = new THREE.Group();
+starPivot.position.set(-0.04, 0.65, -0.02);
+const ringHook = new THREE.Mesh(new THREE.TorusGeometry(0.014, 0.0035, 8, 16), createMat(0xE6C667, 0.4, 0.6));
+ringHook.position.y = -0.018;
+starPivot.add(ringHook);
+
+const starShape = new THREE.Shape();
+for (let i = 0; i < 10; i++) {
+  const rad = i % 2 === 0 ? 0.072 : 0.034;
+  const ang = (i * Math.PI) / 5 - Math.PI / 2;
+  const sx = Math.cos(ang) * rad;
+  const sy = Math.sin(ang) * rad;
+  if (i === 0) starShape.moveTo(sx, sy);
+  else starShape.lineTo(sx, sy);
 }
-const flowerCenter = new THREE.Mesh(puffGeo, createMat(C.pearl, 0.95, 0));
-flowerCenter.scale.set(0.16, 0.08, 0.16);
-flower.add(flowerCenter);
-flower.position.set(0.7, 0.1, 0.35);
-roomGroup.add(flower);
-
-// Gatinho tricolor dormindo (textura de pelagem contínua na própria malha, sem peças soltas ou sobrepostas)
-const cat = new THREE.Group();
-const CAT_ORANGE = 0xE89D5C;
-const CAT_DARK = 0x3D312E;
-
-// Textura da pelagem tricolor do corpinho (manchas pintadas direto no corpo)
-const catBodyTex = canvasTex(512, 256, (g, w, h) => {
-  g.fillStyle = '#FFFDF9'; g.fillRect(0, 0, w, h);
-  g.fillStyle = '#E89D5C';
-  g.beginPath(); g.ellipse(150, 72, 95, 52, 0.2, 0, Math.PI * 2); g.fill();
-  g.beginPath(); g.ellipse(395, 115, 65, 40, -0.3, 0, Math.PI * 2); g.fill();
-  g.fillStyle = '#3D312E';
-  g.beginPath(); g.ellipse(275, 68, 72, 42, -0.15, 0, Math.PI * 2); g.fill();
-  g.beginPath(); g.ellipse(90, 125, 42, 30, 0.4, 0, Math.PI * 2); g.fill();
+starShape.closePath();
+const starGeo = new THREE.ExtrudeGeometry(starShape, {
+  depth: 0.022, bevelEnabled: true, bevelThickness: 0.012, bevelSize: 0.01, bevelSegments: 3
 });
+starGeo.center();
+const starMesh = new THREE.Mesh(starGeo, starMat);
+starMesh.position.y = -0.095;
+starMesh.castShadow = true;
+starPivot.add(starMesh);
+cinnaSpot.add(starPivot);
 
-// Textura da cabecinha tricolor + rostinho dormindo pintado direto na superfície (olhinhos, nariz, bochechas)
-// Em SphereGeometry, u=0.25 corresponde ao eixo +z (frente do rosto)
-const catHeadTex = canvasTex(512, 256, (g, w, h) => {
-  g.fillStyle = '#FFFDF9'; g.fillRect(0, 0, w, h);
-  // Manchas tricolor na testa e laterais
-  g.fillStyle = '#E89D5C';
-  g.beginPath(); g.ellipse(72, 62, 62, 54, 0.25, 0, Math.PI * 2); g.fill();
-  g.fillStyle = '#3D312E';
-  g.beginPath(); g.ellipse(196, 58, 58, 52, -0.2, 0, Math.PI * 2); g.fill();
-  // Bochechas rosa suaves
-  g.fillStyle = '#F7B4CE';
-  g.beginPath(); g.ellipse(96, 152, 16, 9, 0, 0, Math.PI * 2); g.fill();
-  g.beginPath(); g.ellipse(160, 152, 16, 9, 0, 0, Math.PI * 2); g.fill();
-  // Olhinhos fechados dormindo (arcos suaves)
-  g.strokeStyle = '#3D312E'; g.lineWidth = 5; g.lineCap = 'round';
-  g.beginPath(); g.arc(108, 134, 10, 0.15 * Math.PI, 0.85 * Math.PI); g.stroke();
-  g.beginPath(); g.arc(148, 134, 10, 0.15 * Math.PI, 0.85 * Math.PI); g.stroke();
-  // Narizinho rosa + boquinha ":3"
-  g.fillStyle = '#F59BB9';
-  g.beginPath(); g.ellipse(128, 149, 6, 4.5, 0, 0, Math.PI * 2); g.fill();
-  g.lineWidth = 3.5;
-  g.beginPath(); g.arc(122, 156, 5.5, 0, Math.PI); g.stroke();
-  g.beginPath(); g.arc(134, 156, 5.5, 0, Math.PI); g.stroke();
-});
+// 2) Cinnamoroll dormindo aconchegado dentro da curva da lua
+const cinnamoroll = new THREE.Group();
+cinnamoroll.position.set(0.03, 0.18, 0.04);
 
-// Textura tricolor contínua do rabinho (branco -> mancha laranja -> ponta escura)
-const catTailTex = canvasTex(256, 64, (g, w, h) => {
-  g.fillStyle = '#FFFDF9'; g.fillRect(0, 0, w, h);
-  g.fillStyle = '#E89D5C'; g.fillRect(125, 0, 52, h);
-  g.fillStyle = '#3D312E'; g.fillRect(205, 0, 51, h);
-});
+// Corpinho deitado fofinho (com respiração suave)
+const cinnaBody = new THREE.Group();
+const cBodyMesh = new THREE.Mesh(new THREE.SphereGeometry(1, 24, 18), cinnaMat);
+cBodyMesh.scale.set(0.115, 0.088, 0.135);
+cBodyMesh.position.set(0.06, 0.065, -0.03);
+cBodyMesh.rotation.set(0.1, -0.45, -0.1);
+cBodyMesh.castShadow = true;
+cinnaBody.add(cBodyMesh);
 
-const smoothSphere = new THREE.SphereGeometry(1, 32, 24);
-
-// Corpinho enrolado único e liso (com respiração suave)
-const catBody = new THREE.Group();
-const bodyMesh = new THREE.Mesh(smoothSphere, new THREE.MeshStandardMaterial({ map: catBodyTex, roughness: 0.85 }));
-bodyMesh.scale.set(0.24, 0.145, 0.195);
-bodyMesh.position.set(0, 0.105, 0);
-bodyMesh.castShadow = true; bodyMesh.receiveShadow = true;
-catBody.add(bodyMesh);
-cat.add(catBody);
-
-// Cabecinha encaixada no corpo, sem frestas
-const catHead = new THREE.Group();
-catHead.position.set(0.14, 0.13, 0.08);
-catHead.rotation.set(0.14, 0.55, -0.08);
-const headMesh = new THREE.Mesh(smoothSphere, new THREE.MeshStandardMaterial({ map: catHeadTex, roughness: 0.85 }));
-headMesh.scale.set(0.135, 0.118, 0.128);
-headMesh.rotation.y = -Math.PI / 2; // alinha u=0.25 com +z (frente)
-headMesh.castShadow = true; headMesh.receiveShadow = true;
-catHead.add(headMesh);
-
-// Orelhinhas encaixadas fundo na cabeça (sem pinos soltos na frente)
-const earCone = new THREE.ConeGeometry(0.052, 0.1, 16);
-const catEarL = new THREE.Mesh(earCone, createMat(CAT_ORANGE, 0.85, 0));
-catEarL.position.set(-0.072, 0.095, -0.005);
-catEarL.scale.set(1, 1, 0.55);
-catEarL.rotation.set(0.08, 0, 0.38);
-catEarL.castShadow = true;
-const catEarR = new THREE.Mesh(earCone, createMat(CAT_DARK, 0.85, 0));
-catEarR.position.set(0.072, 0.095, -0.005);
-catEarR.scale.set(1, 1, 0.55);
-catEarR.rotation.set(0.08, 0, -0.38);
-catEarR.castShadow = true;
-catHead.add(catEarL, catEarR);
-cat.add(catHead);
-
-// Patinhas brancas aconchegadas coladas sob o queixo
-const pawMat = createMat(0xFFFDF9, 0.85, 0);
-[[0.165, 0.042, 0.145, 0.4], [0.085, 0.042, 0.17, 0.2]].forEach(([px, py, pz, ry]) => {
-  const paw = new THREE.Mesh(smoothSphere, pawMat);
-  paw.scale.set(0.048, 0.032, 0.058);
+// Patinhas fofinhas (dianteiras e traseira)
+[
+  [0.01, 0.028, 0.065, 0.036, 0.026, 0.046, 0.2],
+  [0.12, 0.025, 0.035, 0.036, 0.026, 0.046, -0.3],
+  [0.14, 0.032, -0.08, 0.038, 0.028, 0.048, -0.5]
+].forEach(([px, py, pz, sx, sy, sz, ry]) => {
+  const paw = new THREE.Mesh(new THREE.SphereGeometry(1, 16, 12), cinnaMat);
+  paw.scale.set(sx, sy, sz);
   paw.position.set(px, py, pz);
   paw.rotation.y = ry;
   paw.castShadow = true;
-  cat.add(paw);
+  cinnaBody.add(paw);
 });
 
-// Rabinho contínuo colado em volta do corpo (com ponta arredondada integrada)
-const tailCurve = new THREE.CatmullRomCurve3([
-  new THREE.Vector3(-0.19, 0.068, -0.02),
-  new THREE.Vector3(-0.23, 0.052, 0.1),
-  new THREE.Vector3(-0.13, 0.045, 0.19),
-  new THREE.Vector3(-0.01, 0.045, 0.205)
-]);
-const tailMesh = new THREE.Mesh(
-  new THREE.TubeGeometry(tailCurve, 24, 0.032, 14, false),
-  new THREE.MeshStandardMaterial({ map: catTailTex, roughness: 0.85 })
-);
-tailMesh.castShadow = true;
-const tailTip = new THREE.Mesh(smoothSphere, createMat(CAT_DARK, 0.85, 0));
-tailTip.scale.setScalar(0.032);
-tailTip.position.set(-0.01, 0.045, 0.205);
-cat.add(tailMesh, tailTip);
+// Rabinho enrolado (rolinho de canela) atrás
+const cinnaTail = new THREE.Mesh(new THREE.SphereGeometry(1, 16, 12), cinnaMat);
+cinnaTail.scale.set(0.048, 0.042, 0.048);
+cinnaTail.position.set(0.16, 0.09, -0.11);
+cinnaTail.castShadow = true;
+cinnaBody.add(cinnaTail);
+cinnamoroll.add(cinnaBody);
 
-cat.position.set(0.7, 0.135, 0.35);
-cat.rotation.y = 0.35;
-roomGroup.add(cat);
+// Cabecinha fofa com rostinho dormindo (olhinhos e boquinha ":3" azul bebê + bochechas rosa)
+const cinnaFaceTex = canvasTex(512, 256, (g, w, h) => {
+  g.fillStyle = '#FFFDFB'; g.fillRect(0, 0, w, h);
+  // Bochechas rosa pastel
+  g.fillStyle = '#F8B4CB';
+  g.beginPath(); g.ellipse(90, 152, 16, 13, 0, 0, Math.PI * 2); g.fill();
+  g.beginPath(); g.ellipse(166, 152, 16, 13, 0, 0, Math.PI * 2); g.fill();
+  // Olhinhos fechados azul bebê (tracinhos suaves levemente inclinados)
+  g.strokeStyle = '#8AD6F8'; g.lineWidth = 6.5; g.lineCap = 'round';
+  g.beginPath(); g.moveTo(95, 136); g.lineTo(114, 131); g.stroke();
+  g.beginPath(); g.moveTo(142, 131); g.lineTo(161, 136); g.stroke();
+  // Boquinha ":3" azul bebê
+  g.lineWidth = 5.5;
+  g.beginPath(); g.arc(121, 146, 7.5, 0, Math.PI); g.stroke();
+  g.beginPath(); g.arc(135, 146, 7.5, 0, Math.PI); g.stroke();
+});
+
+const cinnaHeadGrp = new THREE.Group();
+cinnaHeadGrp.position.set(-0.04, 0.145, 0.055);
+cinnaHeadGrp.rotation.set(0.12, 0.2, 0.18);
+
+const cHeadMesh = new THREE.Mesh(
+  new THREE.SphereGeometry(1, 32, 24),
+  new THREE.MeshStandardMaterial({ map: cinnaFaceTex, roughness: 0.78, metalness: 0.02 })
+);
+cHeadMesh.scale.set(0.135, 0.112, 0.118);
+cHeadMesh.rotation.y = -Math.PI / 2; // alinha u=0.25 com +z (frente)
+cHeadMesh.castShadow = true;
+cinnaHeadGrp.add(cHeadMesh);
+
+// Orelhas grandes e fofas do Cinnamoroll (esquerda caída e direita dobrada perto da bochecha)
+const cEarL = new THREE.Mesh(new THREE.SphereGeometry(1, 20, 16), cinnaMat);
+cEarL.scale.set(0.055, 0.13, 0.052);
+cEarL.position.set(-0.145, -0.035, 0.02);
+cEarL.rotation.set(0.15, 0, -0.45);
+cEarL.castShadow = true;
+
+const cEarR = new THREE.Mesh(new THREE.SphereGeometry(1, 20, 16), cinnaMat);
+cEarR.scale.set(0.058, 0.125, 0.055);
+cEarR.position.set(0.135, -0.01, 0.05);
+cEarR.rotation.set(0.25, 0, 0.55);
+cEarR.castShadow = true;
+cinnaHeadGrp.add(cEarL, cEarR);
+
+// Touca de dormir azul pastel com pontinha caída + pompom branco na ponta
+const hatCap = new THREE.Mesh(
+  new THREE.SphereGeometry(1, 24, 18, 0, Math.PI * 2, 0, Math.PI * 0.56),
+  hatMat
+);
+hatCap.scale.set(0.142, 0.135, 0.126);
+hatCap.position.set(0.005, 0.015, -0.005);
+hatCap.rotation.set(-0.12, 0, -0.22);
+hatCap.castShadow = true;
+cinnaHeadGrp.add(hatCap);
+
+const hatTailCurve = new THREE.CatmullRomCurve3([
+  new THREE.Vector3(0.03, 0.12, -0.02),
+  new THREE.Vector3(0.13, 0.095, -0.02),
+  new THREE.Vector3(0.21, 0.035, -0.01),
+  new THREE.Vector3(0.265, 0.025, 0.0)
+]);
+const hatTailPts = hatTailCurve.getPoints(16);
+hatTailPts.forEach((hp2, hi) => {
+  const hr = 0.058 * (1 - hi / (hatTailPts.length + 2)) + 0.012;
+  const hSeg = new THREE.Mesh(new THREE.SphereGeometry(hr, 12, 10), hatMat);
+  hSeg.position.copy(hp2);
+  hSeg.castShadow = true;
+  cinnaHeadGrp.add(hSeg);
+});
+
+const hatPom = new THREE.Mesh(new THREE.SphereGeometry(0.024, 14, 12), cinnaMat);
+hatPom.position.set(0.278, 0.025, 0.002);
+hatPom.castShadow = true;
+cinnaHeadGrp.add(hatPom);
+
+cinnamoroll.add(cinnaHeadGrp);
+cinnaSpot.add(cinnamoroll);
+
+cinnaSpot.position.set(0.75, 0.06, 0.35);
+cinnaSpot.rotation.y = -0.35;
+roomGroup.add(cinnaSpot);
 
 // ----- Janela (parede do fundo, direita) -----
 box(1.6, 1.7, 0.08, C.pearl, 1.7, 2.7, -2.68, roomGroup, 0.5);
@@ -741,8 +797,8 @@ const vineStemMat = createMat(0x4F6B2B, 0.8, 0);
 [
   { dz: -0.07, len: 0.44 },
   { dz: -0.01, len: 0.56 },
-  { dz: 0.05,  len: 0.48 },
-  { dz: 0.10,  len: 0.34 }
+  { dz: 0.05, len: 0.48 },
+  { dz: 0.10, len: 0.34 }
 ].forEach((v, vi) => {
   // Curva sai do topo do vaso (x=0.06), passa por cima da borda (x=0.185) e cai livre na frente
   const vCurve = new THREE.CatmullRomCurve3([
@@ -870,9 +926,9 @@ function addKeyRow(z, specs) {
 addKeyRow(-0.125, [[1.2, kLilac], [1, kWhite], [1, kWhite], [1, kWhite], [1, kWhite], [1, kPeri], [1, kPeri], [1, kPeri], [1, kPeri], [1, kWhite], [1, kWhite], [1, kWhite], [1, kWhite], [1.3, kLilac]]);
 addKeyRow(-0.072, [[1, kWhite], [1, kWhite], [1, kWhite], [1, kWhite], [1, kWhite], [1, kWhite], [1, kWhite], [1, kWhite], [1, kWhite], [1, kWhite], [1, kWhite], [1, kWhite], [2, kPeri], [1.5, kPeri]]);
 addKeyRow(-0.019, [[1.5, kPeri], [1, kWhite], [1, kWhite], [1, kWhite], [1, kWhite], [1, kWhite], [1, kWhite], [1, kWhite], [1, kWhite], [1, kWhite], [1, kWhite], [1, kWhite], [1.5, kPeri], [1.5, kPeri]]);
-addKeyRow(0.034,  [[1.8, kPeri], [1, kWhite], [1, kWhite], [1, kWhite], [1, kWhite], [1, kWhite], [1, kWhite], [1, kWhite], [1, kWhite], [1, kWhite], [1, kWhite], [2.2, kPink], [1.5, kPeri]]);
-addKeyRow(0.087,  [[2.2, kPeri], [1, kWhite], [1, kWhite], [1, kWhite], [1, kWhite], [1, kWhite], [1, kWhite], [1, kWhite], [1, kWhite], [1, kWhite], [1.8, kLilac], [1.2, kWhite], [1.3, kPeri]]);
-addKeyRow(0.136,  [[1.25, kLilac], [1.25, kPeri], [1.25, kPeri], [6.0, kPink], [1.1, kPeri], [1.1, kPeri], [1.15, kWhite], [1.15, kWhite], [1.25, kWhite]]);
+addKeyRow(0.034, [[1.8, kPeri], [1, kWhite], [1, kWhite], [1, kWhite], [1, kWhite], [1, kWhite], [1, kWhite], [1, kWhite], [1, kWhite], [1, kWhite], [1, kWhite], [2.2, kPink], [1.5, kPeri]]);
+addKeyRow(0.087, [[2.2, kPeri], [1, kWhite], [1, kWhite], [1, kWhite], [1, kWhite], [1, kWhite], [1, kWhite], [1, kWhite], [1, kWhite], [1, kWhite], [1.8, kLilac], [1.2, kWhite], [1.3, kPeri]]);
+addKeyRow(0.136, [[1.25, kLilac], [1.25, kPeri], [1.25, kPeri], [6.0, kPink], [1.1, kPeri], [1.1, kPeri], [1.15, kWhite], [1.15, kWhite], [1.25, kWhite]]);
 
 kbGrp.position.set(-0.02, 0.012, 0.5);
 kbGrp.rotation.x = 0.06;
@@ -1102,11 +1158,11 @@ function makeRgbFan(size, rgbHex, x, y, z, rot) {
 
 // 3 fans RGB na base (puxando ar de baixo)
 makeRgbFan(0.16, 0xFFB7DF, -0.17, y0 + ct + 0.014, 0.02);
-makeRgbFan(0.16, 0xD8B4FF,  0.01, y0 + ct + 0.014, 0.02);
-makeRgbFan(0.16, 0x9EE2FF,  0.19, y0 + ct + 0.014, 0.02);
+makeRgbFan(0.16, 0xD8B4FF, 0.01, y0 + ct + 0.014, 0.02);
+makeRgbFan(0.16, 0x9EE2FF, 0.19, y0 + ct + 0.014, 0.02);
 // 2 fans RGB verticais montados no radiador interno (virados para frente +z, visíveis pelo vidro)
 makeRgbFan(0.165, 0x9EE2FF, 0.2, y0 + 0.22, -cd / 2 + ct + 0.044, [Math.PI / 2, 0, 0]);
-makeRgbFan(0.165, 0xFFB7DF, 0.2, y0 + 0.4,  -cd / 2 + ct + 0.044, [Math.PI / 2, 0, 0]);
+makeRgbFan(0.165, 0xFFB7DF, 0.2, y0 + 0.4, -cd / 2 + ct + 0.044, [Math.PI / 2, 0, 0]);
 // 1 fan RGB traseiro de exaustão na parede esquerda (-x, virado para +x)
 makeRgbFan(0.15, 0xD8B4FF, -cw / 2 + ct + 0.015, y0 + 0.38, -0.02, [0, 0, -Math.PI / 2]);
 
@@ -1404,7 +1460,7 @@ function openModal(key) {
   const copyBtn = document.getElementById('copy-email');
   if (copyBtn) {
     copyBtn.addEventListener('click', async () => {
-      try { await navigator.clipboard.writeText('seu-email@exemplo.com'); } catch (_) {}
+      try { await navigator.clipboard.writeText('seu-email@exemplo.com'); } catch (_) { }
       copyBtn.textContent = 'COPIADO! ✨';
       copyBtn.classList.add('active');
       setTimeout(() => { copyBtn.textContent = 'COPIAR'; copyBtn.classList.remove('active'); }, 1800);
@@ -1503,7 +1559,8 @@ function animate() {
 
   starParticles.rotation.y = t * 0.05;
   starParticles.position.y = Math.sin(t * 0.5) * 0.15;
-  catBody.scale.y = 1 + Math.sin(t * 2.2) * 0.045;
+  cinnaBody.scale.y = 1 + Math.sin(t * 2.1) * 0.04;
+  starPivot.rotation.z = Math.sin(t * 1.4) * 0.08;
   pcFans.forEach((f) => { f.rotation.y = t * 5; });
   // Ciclo RGB contínuo nas ventoinhas, fitas LED e luz interna do gabinete
   pcGlow.color.setHSL((t * 0.12) % 1, 0.85, 0.65);
