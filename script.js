@@ -88,13 +88,13 @@ const PORTFOLIO_DATA = {
           <span>E-mail: seu-email@exemplo.com</span>
           <button class="y2k-btn" id="copy-email">COPIAR</button>
         </div>
-        <a href="https://github.com/SEU_USUARIO" target="_blank" rel="noopener" class="contact-item">
-          <span>GitHub: @SEU_USUARIO</span><span>ABRIR ↗</span>
+        <a href="https://github.com/Benjamin100404" target="_blank" rel="noopener" class="contact-item">
+          <span>GitHub: @Benjamin100404</span><span>ABRIR ↗</span>
         </a>
         <a href="mailto:seu-email@exemplo.com" class="contact-item">
           <span>Enviar e-mail</span><span>ABRIR ↗</span>
         </a>
-        <a href="https://www.linkedin.com/search/results/people/?keywords=Benjamin%20Brito" target="_blank" rel="noopener" class="contact-item">
+        <a href="https://www.linkedin.com/in/benjamin-brito" target="_blank" rel="noopener" class="contact-item">
           <span>LinkedIn</span><span>ABRIR ↗</span>
         </a>
       </div>`
@@ -1022,8 +1022,9 @@ pm.position.set(-2.55, 1.35, -0.1);
 pm.rotation.y = Math.PI / 2;
 roomGroup.add(pm);
 
-// Iframe real do YouTube encaixado na tela 3D do monitor esquerdo (270x460px * 0.002 = 0.54x0.92)
+// Iframe real do YouTube (playlist em tela cheia enquadrada dentro do monitor 270x460)
 const ytWrap = document.createElement('div');
+ytWrap.style.position = 'relative';
 ytWrap.style.width = '270px';
 ytWrap.style.height = '460px';
 ytWrap.style.background = '#161822';
@@ -1031,9 +1032,13 @@ ytWrap.style.borderRadius = '8px';
 ytWrap.style.overflow = 'hidden';
 ytWrap.style.pointerEvents = 'auto';
 const ytIframe = document.createElement('iframe');
-ytIframe.src = 'https://www.youtube.com/embed/lOpdrEgmYzY?autoplay=1&mute=1&loop=1&playlist=lOpdrEgmYzY&playsinline=1&rel=0';
-ytIframe.style.width = '100%';
-ytIframe.style.height = '100%';
+ytIframe.src = 'https://www.youtube.com/embed/videoseries?list=RDEMaozqHNyrpCBJawVzD16-2A&autoplay=1&mute=1&playsinline=1&rel=0';
+ytIframe.style.position = 'absolute';
+ytIframe.style.top = '0';
+ytIframe.style.left = '50%';
+ytIframe.style.transform = 'translateX(-50%)';
+ytIframe.style.width = '818px';   // proporção 16:9 na altura 460px -> preenche 100% sem faixas pretas
+ytIframe.style.height = '460px';
 ytIframe.style.border = 'none';
 ytIframe.allow = 'autoplay; encrypted-media; picture-in-picture';
 ytIframe.allowFullscreen = true;
