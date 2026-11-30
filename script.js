@@ -656,12 +656,6 @@ const neonOnTex = makeCinnaNeonTex(true);
 const neonOffTex = makeCinnaNeonTex(false);
 
 const cinnaNeonGroup = new THREE.Group();
-// Placa de acrílico transparente bem discreta na parede
-const neonBacking = new THREE.Mesh(
-  new THREE.BoxGeometry(0.015, 1.38, 1.84),
-  new THREE.MeshStandardMaterial({ color: 0x2A223D, transparent: true, opacity: 0.14, roughness: 0.15, metalness: 0.1 })
-);
-cinnaNeonGroup.add(neonBacking);
 
 const neonSignMat = new THREE.MeshBasicMaterial({ map: neonOnTex, transparent: true, side: THREE.DoubleSide });
 const neonSignFace = new THREE.Mesh(new THREE.PlaneGeometry(1.84, 1.38), neonSignMat);
@@ -701,8 +695,8 @@ scene.add(windowLight);
 // ----- Pisca-pisca amarelo (clicável para acender/apagar iluminação quente) -----
 const fairyGroup = new THREE.Group();
 const fairyBulbs = [];
-const wireMat = createMat(0x6B5046, 0.8, 0.1);
-const socketMat = createMat(0x523E37, 0.7, 0.2);
+const wireMat = createMat(0xFFFDF9, 0.65, 0.05);
+const socketMat = createMat(0xF2EFEA, 0.6, 0.08);
 const bulbGeo = new THREE.SphereGeometry(0.085, 14, 12);
 const socketGeo = new THREE.CylinderGeometry(0.025, 0.032, 0.045, 8);
 
@@ -923,7 +917,7 @@ const monitorStand = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.3, 0.12), crea
 monitorStand.position.set(0, 0.2, 0);
 const monitorBase = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.04, 0.4), createMat(C.silver, 0.3, 0.6));
 monitorBase.position.set(0, 0.02, 0.05);
-// Teclado mecânico 75% ABNT2 Brasil lilás (todas as fileiras alinhadas 16.5u, com letras, números e Ç)
+// Teclado mecânico 75% ABNT2 Brasil lilás (16.0u exatos, Enter em L único, sem teclas repetidas)
 const kbGrp = new THREE.Group();
 const kbCaseMat = createMat(0x9A7CE0, 0.42, 0.06);
 const kbPlateMat = new THREE.MeshBasicMaterial({ color: 0xF5B5FF }); // brilho RGB entre as teclas
@@ -935,13 +929,14 @@ const kSideMat = {
 };
 const kBgHex = { W: '#FFFFFF', B: '#B4C0FA', L: '#C9B1FA', P: '#FFC2DC' };
 
-const kbCase = new THREE.Mesh(new RoundedBoxGeometry(1.02, 0.055, 0.39, 3, 0.018), kbCaseMat);
+const kbCase = new THREE.Mesh(new RoundedBoxGeometry(1.00, 0.055, 0.39, 3, 0.018), kbCaseMat);
 kbCase.position.y = 0.028;
 kbCase.castShadow = true; kbCase.receiveShadow = true;
-const kbPlate = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.01, 0.33), kbPlateMat);
+const kbPlate = new THREE.Mesh(new THREE.BoxGeometry(0.93, 0.01, 0.33), kbPlateMat);
 kbPlate.position.y = 0.053;
 kbGrp.add(kbCase, kbPlate);
 
+const unit = 0.057; // 16.0 * 0.057 = 0.912 (cabe certinho dentro de 0.93)
 const keyGeo = new THREE.BoxGeometry(1, 0.028, 0.044);
 function makeKeyTopMat(label, type, u) {
   if (!label) return kSideMat[type];
@@ -952,7 +947,7 @@ function makeKeyTopMat(label, type, u) {
     g.strokeRect(4, 4, w - 8, h - 8);
     g.fillStyle = '#3B3054';
     const isSmall = label.length > 2;
-    g.font = `bold ${isSmall ? (u >= 1.5 ? 30 : 24) : 44}px monospace`;
+    g.font = `bold ${isSmall ? (u >= 1.5 ? 28 : 22) : 44}px monospace`;
     g.textAlign = 'center'; g.textBaseline = 'middle';
     g.fillText(label, w / 2, h / 2 + 2);
   });
@@ -960,29 +955,61 @@ function makeKeyTopMat(label, type, u) {
 }
 
 function addKeyRow(z, specs) {
-  const unit = 0.0565;
-  const totalU = specs.reduce((s, k) => s + k[0], 0); // 16.5u em todas as fileiras
+  const totalU = 16.0;
   let cur = -(totalU * unit) / 2;
   specs.forEach(([u, type, label]) => {
-    const w = u * unit - 0.007;
-    const sMat = kSideMat[type];
-    const tMat = makeKeyTopMat(label, type, u);
-    const km = new THREE.Mesh(keyGeo, [sMat, sMat, tMat, sMat, sMat, sMat]);
-    km.scale.x = w;
-    km.position.set(cur + (u * unit) / 2, 0.068, z);
-    km.castShadow = true;
-    kbGrp.add(km);
+    if (type !== '_') {
+      const w = u * unit - 0.007;
+      const sMat = kSideMat[type];
+      const tMat = makeKeyTopMat(label, type, u);
+      const km = new THREE.Mesh(keyGeo, [sMat, sMat, tMat, sMat, sMat, sMat]);
+      km.scale.x = w;
+      km.position.set(cur + (u * unit) / 2, 0.068, z);
+      km.castShadow = true;
+      kbGrp.add(km);
+    }
     cur += u * unit;
   });
 }
 
-// 6 fileiras padrão ABNT2 brasileiro (todas somando exatamente 16.5u)
-addKeyRow(-0.130, [[1, 'L', 'ESC'], [1, 'W', 'F1'], [1, 'W', 'F2'], [1, 'W', 'F3'], [1, 'W', 'F4'], [1, 'B', 'F5'], [1, 'B', 'F6'], [1, 'B', 'F7'], [1, 'B', 'F8'], [1, 'W', 'F9'], [1, 'W', 'F10'], [1, 'W', 'F11'], [1, 'W', 'F12'], [1.25, 'L', 'DEL'], [1.25, 'B', 'HOME'], [1, 'B', 'PGUP']]);
-addKeyRow(-0.078, [[1, 'W', "'"], [1, 'W', '1'], [1, 'W', '2'], [1, 'W', '3'], [1, 'W', '4'], [1, 'W', '5'], [1, 'W', '6'], [1, 'W', '7'], [1, 'W', '8'], [1, 'W', '9'], [1, 'W', '0'], [1, 'W', '-'], [1, 'W', '='], [2.25, 'B', '⌫'], [1.25, 'B', 'PGDN']]);
-addKeyRow(-0.026, [[1.5, 'B', 'TAB'], [1, 'W', 'Q'], [1, 'W', 'W'], [1, 'W', 'E'], [1, 'W', 'R'], [1, 'W', 'T'], [1, 'W', 'Y'], [1, 'W', 'U'], [1, 'W', 'I'], [1, 'W', 'O'], [1, 'W', 'P'], [1, 'W', '´'], [1, 'W', '['], [1.75, 'P', 'ENTER'], [1.25, 'B', 'END']]);
-addKeyRow( 0.026, [[1.75, 'B', 'CAPS'], [1, 'W', 'A'], [1, 'W', 'S'], [1, 'W', 'D'], [1, 'W', 'F'], [1, 'W', 'G'], [1, 'W', 'H'], [1, 'W', 'J'], [1, 'W', 'K'], [1, 'W', 'L'], [1, 'W', 'Ç'], [1, 'W', '~'], [1, 'W', ']'], [1.5, 'P', ''], [1.25, 'B', 'INS']]);
-addKeyRow( 0.078, [[1.25, 'B', '⇧'], [1, 'W', '\\'], [1, 'W', 'Z'], [1, 'W', 'X'], [1, 'W', 'C'], [1, 'W', 'V'], [1, 'W', 'B'], [1, 'W', 'N'], [1, 'W', 'M'], [1, 'W', ','], [1, 'W', '.'], [1, 'W', ';'], [1, 'W', '/'], [1.25, 'L', '⇧'], [1, 'W', '↑'], [1, 'B', 'FN']]);
-addKeyRow( 0.130, [[1.25, 'L', 'CTRL'], [1.25, 'B', 'WIN'], [1.25, 'B', 'ALT'], [6.75, 'P', ''], [1.5, 'B', 'ALTGR'], [1.5, 'B', 'CTRL'], [1, 'W', '←'], [1, 'W', '↓'], [1, 'W', '→']]);
+// 6 fileiras padrão ABNT2 brasileiro (16.0u em todas)
+addKeyRow(-0.130, [[1, 'L', 'ESC'], [1, 'W', 'F1'], [1, 'W', 'F2'], [1, 'W', 'F3'], [1, 'W', 'F4'], [1, 'B', 'F5'], [1, 'B', 'F6'], [1, 'B', 'F7'], [1, 'B', 'F8'], [1, 'W', 'F9'], [1, 'W', 'F10'], [1, 'W', 'F11'], [1, 'W', 'F12'], [1, 'B', 'PRT'], [1, 'B', 'INS'], [1, 'L', 'DEL']]);
+addKeyRow(-0.078, [[1, 'W', "'"], [1, 'W', '1'], [1, 'W', '2'], [1, 'W', '3'], [1, 'W', '4'], [1, 'W', '5'], [1, 'W', '6'], [1, 'W', '7'], [1, 'W', '8'], [1, 'W', '9'], [1, 'W', '0'], [1, 'W', '-'], [1, 'W', '='], [2, 'B', '⌫'], [1, 'B', 'HOME']]);
+addKeyRow(-0.026, [[1.5, 'B', 'TAB'], [1, 'W', 'Q'], [1, 'W', 'W'], [1, 'W', 'E'], [1, 'W', 'R'], [1, 'W', 'T'], [1, 'W', 'Y'], [1, 'W', 'U'], [1, 'W', 'I'], [1, 'W', 'O'], [1, 'W', 'P'], [1, 'W', '´'], [1, 'W', '['], [1.5, '_', ''], [1, 'B', 'PGUP']]);
+addKeyRow( 0.026, [[1.75, 'B', 'CAPS'], [1, 'W', 'A'], [1, 'W', 'S'], [1, 'W', 'D'], [1, 'W', 'F'], [1, 'W', 'G'], [1, 'W', 'H'], [1, 'W', 'J'], [1, 'W', 'K'], [1, 'W', 'L'], [1, 'W', 'Ç'], [1, 'W', '~'], [1, 'W', ']'], [1.25, '_', ''], [1, 'B', 'PGDN']]);
+addKeyRow( 0.078, [[1, 'B', '⇧'], [1, 'W', '\\'], [1, 'W', 'Z'], [1, 'W', 'X'], [1, 'W', 'C'], [1, 'W', 'V'], [1, 'W', 'B'], [1, 'W', 'N'], [1, 'W', 'M'], [1, 'W', ','], [1, 'W', '.'], [1, 'W', ';'], [1, 'W', '/'], [1, 'L', '⇧'], [1, 'W', '↑'], [1, 'B', 'END']]);
+addKeyRow( 0.130, [[1.25, 'L', 'CTRL'], [1.25, 'B', 'WIN'], [1.25, 'B', 'ALT'], [6.25, 'P', ''], [1, 'B', 'ALTGR'], [1, 'B', 'FN'], [1, 'B', 'CTRL'], [1, 'W', '←'], [1, 'W', '↓'], [1, 'W', '→']]);
+
+// Tecla ENTER ABNT2 em formato "L" invertido (peça única cobrindo as fileiras QWERTY e ASDF)
+const kbLeft = -(16.0 * unit) / 2;
+const eX0 = kbLeft + 13.5 * unit + 0.0035;
+const eX1 = kbLeft + 13.75 * unit + 0.0035;
+const eX2 = kbLeft + 15.0 * unit - 0.0035;
+const eZ0 = -0.026 - 0.022;
+const eZ1 = -0.026 + 0.022;
+const eZ2 = 0.026 - 0.022;
+const eZ3 = 0.026 + 0.022;
+const enterShape = new THREE.Shape();
+enterShape.moveTo(eX0, -eZ0);
+enterShape.lineTo(eX2, -eZ0);
+enterShape.lineTo(eX2, -eZ3);
+enterShape.lineTo(eX1, -eZ3);
+enterShape.lineTo(eX1, -eZ1);
+enterShape.lineTo(eX0, -eZ1);
+enterShape.closePath();
+const enterGeo = new THREE.ExtrudeGeometry(enterShape, { depth: 0.028, bevelEnabled: false });
+enterGeo.rotateX(-Math.PI / 2);
+const enterMesh = new THREE.Mesh(enterGeo, kSideMat.P);
+enterMesh.position.y = 0.054;
+enterMesh.castShadow = true;
+kbGrp.add(enterMesh);
+const enterLabel = new THREE.Mesh(
+  new THREE.PlaneGeometry(1.4 * unit, 0.036),
+  makeKeyTopMat('ENTER', 'P', 1.5)
+);
+enterLabel.rotation.x = -Math.PI / 2;
+enterLabel.position.set((eX0 + eX2) / 2, 0.0825, -0.026);
+kbGrp.add(enterLabel);
 
 kbGrp.position.set(-0.02, 0.012, 0.5);
 kbGrp.rotation.x = 0.06;
