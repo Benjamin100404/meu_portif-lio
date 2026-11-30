@@ -514,7 +514,7 @@ function makeCinnaNeonTex(isOn) {
 
     const glow = (col, blur) => {
       g.shadowColor = isOn ? col : 'transparent';
-      g.shadowBlur = isOn ? blur : 0;
+      g.shadowBlur = isOn ? blur * 0.68 : 0;
     };
     const strokeNeon = (col, glowCol, lw, blur) => {
       g.strokeStyle = col;
@@ -594,25 +594,33 @@ function makeCinnaNeonTex(isOn) {
       strokeNeon(cheekTube, '#FF7BB8', 7, 16);
     });
 
-    // Corpinho sentado, patinhas e rabinho enrolado
+    // Corpinho sentado, as 4 patinhas e rabinho enrolado fiéis à imagem
     g.beginPath();
-    // Lateral esquerda até o pezinho
-    g.moveTo(445, 522);
-    g.bezierCurveTo(405, 555, 398, 620, 428, 652);
-    g.bezierCurveTo(458, 672, 535, 668, 608, 668);
-    g.bezierCurveTo(665, 668, 692, 622, 662, 560);
-    g.lineTo(646, 510);
-    // Bracinho esquerdo e direito acenando/apoiado
-    g.moveTo(470, 562);
-    g.bezierCurveTo(495, 578, 502, 598, 476, 608);
-    g.moveTo(552, 524);
-    g.bezierCurveTo(556, 565, 588, 578, 596, 532);
-    // Pezinho direito oval
-    g.moveTo(648, 646);
-    g.ellipse(618, 642, 24, 34, 0.55, 0, Math.PI * 2);
-    // Rabinho enrolado atrás à direita
-    g.moveTo(668, 565);
-    g.bezierCurveTo(725, 558, 725, 635, 665, 632);
+    // Lateral esquerda até o pezinho traseiro esquerdo + barriguinha até a patinha direita
+    g.moveTo(448, 520);
+    g.lineTo(418, 588);
+    g.bezierCurveTo(395, 602, 396, 648, 422, 656);
+    g.bezierCurveTo(445, 662, 456, 636, 444, 620); // pezinho traseiro esquerdo
+    g.moveTo(436, 654);
+    g.bezierCurveTo(485, 668, 545, 672, 596, 666);
+    // Lateral direita do corpo
+    g.moveTo(646, 512);
+    g.lineTo(652, 628);
+    // Patinha dianteira esquerda (dobradinha no peito)
+    g.moveTo(464, 536);
+    g.bezierCurveTo(466, 578, 496, 588, 498, 564);
+    g.bezierCurveTo(498, 548, 482, 536, 464, 536);
+    // Patinha dianteira direita (levantada perto do queixo)
+    g.moveTo(548, 522);
+    g.bezierCurveTo(546, 496, 566, 494, 586, 538);
+    // Patinha traseira direita (oval fechada)
+    g.moveTo(638, 638);
+    g.ellipse(616, 638, 22, 34, 0.55, 0, Math.PI * 2);
+    // Rabinho enrolado em espiral à direita
+    g.moveTo(649, 558);
+    g.bezierCurveTo(724, 548, 728, 652, 644, 646);
+    g.moveTo(650, 586);
+    g.bezierCurveTo(676, 584, 678, 622, 651, 618);
     strokeNeon(whiteTube, whiteGlow, 9, 22);
 
     // 3) Fone de ouvido neon magenta (arco duplo + conchas laterais)
@@ -651,7 +659,7 @@ const cinnaNeonGroup = new THREE.Group();
 // Placa de acrílico transparente bem discreta na parede
 const neonBacking = new THREE.Mesh(
   new THREE.BoxGeometry(0.015, 1.38, 1.84),
-  new THREE.MeshStandardMaterial({ color: 0xFFFFFF, transparent: true, opacity: 0.08, roughness: 0.1, metalness: 0.1 })
+  new THREE.MeshStandardMaterial({ color: 0x2A223D, transparent: true, opacity: 0.14, roughness: 0.15, metalness: 0.1 })
 );
 cinnaNeonGroup.add(neonBacking);
 
@@ -661,8 +669,8 @@ neonSignFace.rotation.y = Math.PI / 2;
 neonSignFace.position.x = 0.012;
 cinnaNeonGroup.add(neonSignFace);
 
-// Luz suave magenta/azul emitida na parede quando o LED está aceso
-const neonSignLight = new THREE.PointLight(0xFF7BE8, 2.8, 3.2);
+// Luz suave magenta emitida na parede quando o LED está aceso (-30% mais suave para não estourar os traços brancos)
+const neonSignLight = new THREE.PointLight(0xFF7BE8, 1.3, 2.2);
 neonSignLight.position.set(0.32, 0, 0);
 cinnaNeonGroup.add(neonSignLight);
 
@@ -673,7 +681,7 @@ function toggleCinnaNeon() {
   neonSignOn = !neonSignOn;
   neonSignMat.map = neonSignOn ? neonOnTex : neonOffTex;
   neonSignMat.needsUpdate = true;
-  gsap.to(neonSignLight, { intensity: neonSignOn ? 2.8 : 0, duration: 0.35 });
+  gsap.to(neonSignLight, { intensity: neonSignOn ? 1.3 : 0, duration: 0.35 });
   cinnaNeonGroup.userData.label = neonSignOn ? 'LED Cinnamoroll (Clique p/ apagar)' : 'LED Cinnamoroll (Clique p/ acender)';
 }
 
@@ -907,30 +915,51 @@ const monitorStand = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.3, 0.12), crea
 monitorStand.position.set(0, 0.2, 0);
 const monitorBase = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.04, 0.4), createMat(C.silver, 0.3, 0.6));
 monitorBase.position.set(0, 0.02, 0.05);
-// Teclado mecânico 75% lilás (teclas 3D brancas, azul-lavanda e rosa pastel)
+// Teclado mecânico 75% ABNT2 Brasil lilás (todas as fileiras alinhadas 16.5u, com letras, números e Ç)
 const kbGrp = new THREE.Group();
 const kbCaseMat = createMat(0x9A7CE0, 0.42, 0.06);
 const kbPlateMat = new THREE.MeshBasicMaterial({ color: 0xF5B5FF }); // brilho RGB entre as teclas
-const kWhite = createMat(0xFFFFFF, 0.45, 0.02);
-const kPeri = createMat(0xB4C0FA, 0.48, 0.02);
-const kLilac = createMat(0xC9B1FA, 0.48, 0.02);
-const kPink = createMat(0xFFC2DC, 0.48, 0.02);
+const kSideMat = {
+  W: createMat(0xFFFFFF, 0.45, 0.02),
+  B: createMat(0xB4C0FA, 0.48, 0.02),
+  L: createMat(0xC9B1FA, 0.48, 0.02),
+  P: createMat(0xFFC2DC, 0.48, 0.02)
+};
+const kBgHex = { W: '#FFFFFF', B: '#B4C0FA', L: '#C9B1FA', P: '#FFC2DC' };
 
-const kbCase = new THREE.Mesh(new RoundedBoxGeometry(1.02, 0.055, 0.38, 3, 0.018), kbCaseMat);
+const kbCase = new THREE.Mesh(new RoundedBoxGeometry(1.02, 0.055, 0.39, 3, 0.018), kbCaseMat);
 kbCase.position.y = 0.028;
 kbCase.castShadow = true; kbCase.receiveShadow = true;
-const kbPlate = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.01, 0.32), kbPlateMat);
+const kbPlate = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.01, 0.33), kbPlateMat);
 kbPlate.position.y = 0.053;
 kbGrp.add(kbCase, kbPlate);
 
 const keyGeo = new THREE.BoxGeometry(1, 0.028, 0.044);
+function makeKeyTopMat(label, type, u) {
+  if (!label) return kSideMat[type];
+  const cw = u >= 2 ? 256 : 128;
+  const tex = canvasTex(cw, 96, (g, w, h) => {
+    g.fillStyle = kBgHex[type]; g.fillRect(0, 0, w, h);
+    g.strokeStyle = 'rgba(255,255,255,0.55)'; g.lineWidth = 5;
+    g.strokeRect(4, 4, w - 8, h - 8);
+    g.fillStyle = '#3B3054';
+    const isSmall = label.length > 2;
+    g.font = `bold ${isSmall ? (u >= 1.5 ? 30 : 24) : 44}px monospace`;
+    g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.fillText(label, w / 2, h / 2 + 2);
+  });
+  return new THREE.MeshStandardMaterial({ map: tex, roughness: 0.45, metalness: 0.02 });
+}
+
 function addKeyRow(z, specs) {
-  const unit = 0.059;
-  const totalU = specs.reduce((s, k) => s + k[0], 0);
+  const unit = 0.0565;
+  const totalU = specs.reduce((s, k) => s + k[0], 0); // 16.5u em todas as fileiras
   let cur = -(totalU * unit) / 2;
-  specs.forEach(([u, mat]) => {
-    const w = u * unit - 0.008;
-    const km = new THREE.Mesh(keyGeo, mat);
+  specs.forEach(([u, type, label]) => {
+    const w = u * unit - 0.007;
+    const sMat = kSideMat[type];
+    const tMat = makeKeyTopMat(label, type, u);
+    const km = new THREE.Mesh(keyGeo, [sMat, sMat, tMat, sMat, sMat, sMat]);
     km.scale.x = w;
     km.position.set(cur + (u * unit) / 2, 0.068, z);
     km.castShadow = true;
@@ -939,13 +968,13 @@ function addKeyRow(z, specs) {
   });
 }
 
-// 5 fileiras estilo 75% fiel à imagem
-addKeyRow(-0.125, [[1.2, kLilac], [1, kWhite], [1, kWhite], [1, kWhite], [1, kWhite], [1, kPeri], [1, kPeri], [1, kPeri], [1, kPeri], [1, kWhite], [1, kWhite], [1, kWhite], [1, kWhite], [1.3, kLilac]]);
-addKeyRow(-0.072, [[1, kWhite], [1, kWhite], [1, kWhite], [1, kWhite], [1, kWhite], [1, kWhite], [1, kWhite], [1, kWhite], [1, kWhite], [1, kWhite], [1, kWhite], [1, kWhite], [2, kPeri], [1.5, kPeri]]);
-addKeyRow(-0.019, [[1.5, kPeri], [1, kWhite], [1, kWhite], [1, kWhite], [1, kWhite], [1, kWhite], [1, kWhite], [1, kWhite], [1, kWhite], [1, kWhite], [1, kWhite], [1, kWhite], [1.5, kPeri], [1.5, kPeri]]);
-addKeyRow(0.034, [[1.8, kPeri], [1, kWhite], [1, kWhite], [1, kWhite], [1, kWhite], [1, kWhite], [1, kWhite], [1, kWhite], [1, kWhite], [1, kWhite], [1, kWhite], [2.2, kPink], [1.5, kPeri]]);
-addKeyRow(0.087, [[2.2, kPeri], [1, kWhite], [1, kWhite], [1, kWhite], [1, kWhite], [1, kWhite], [1, kWhite], [1, kWhite], [1, kWhite], [1, kWhite], [1.8, kLilac], [1.2, kWhite], [1.3, kPeri]]);
-addKeyRow(0.136, [[1.25, kLilac], [1.25, kPeri], [1.25, kPeri], [6.0, kPink], [1.1, kPeri], [1.1, kPeri], [1.15, kWhite], [1.15, kWhite], [1.25, kWhite]]);
+// 6 fileiras padrão ABNT2 brasileiro (todas somando exatamente 16.5u)
+addKeyRow(-0.130, [[1, 'L', 'ESC'], [1, 'W', 'F1'], [1, 'W', 'F2'], [1, 'W', 'F3'], [1, 'W', 'F4'], [1, 'B', 'F5'], [1, 'B', 'F6'], [1, 'B', 'F7'], [1, 'B', 'F8'], [1, 'W', 'F9'], [1, 'W', 'F10'], [1, 'W', 'F11'], [1, 'W', 'F12'], [1.25, 'L', 'DEL'], [1.25, 'B', 'HOME'], [1, 'B', 'PGUP']]);
+addKeyRow(-0.078, [[1, 'W', "'"], [1, 'W', '1'], [1, 'W', '2'], [1, 'W', '3'], [1, 'W', '4'], [1, 'W', '5'], [1, 'W', '6'], [1, 'W', '7'], [1, 'W', '8'], [1, 'W', '9'], [1, 'W', '0'], [1, 'W', '-'], [1, 'W', '='], [2.25, 'B', '⌫'], [1.25, 'B', 'PGDN']]);
+addKeyRow(-0.026, [[1.5, 'B', 'TAB'], [1, 'W', 'Q'], [1, 'W', 'W'], [1, 'W', 'E'], [1, 'W', 'R'], [1, 'W', 'T'], [1, 'W', 'Y'], [1, 'W', 'U'], [1, 'W', 'I'], [1, 'W', 'O'], [1, 'W', 'P'], [1, 'W', '´'], [1, 'W', '['], [1.75, 'P', 'ENTER'], [1.25, 'B', 'END']]);
+addKeyRow( 0.026, [[1.75, 'B', 'CAPS'], [1, 'W', 'A'], [1, 'W', 'S'], [1, 'W', 'D'], [1, 'W', 'F'], [1, 'W', 'G'], [1, 'W', 'H'], [1, 'W', 'J'], [1, 'W', 'K'], [1, 'W', 'L'], [1, 'W', 'Ç'], [1, 'W', '~'], [1, 'W', ']'], [1.5, 'P', ''], [1.25, 'B', 'INS']]);
+addKeyRow( 0.078, [[1.25, 'B', '⇧'], [1, 'W', '\\'], [1, 'W', 'Z'], [1, 'W', 'X'], [1, 'W', 'C'], [1, 'W', 'V'], [1, 'W', 'B'], [1, 'W', 'N'], [1, 'W', 'M'], [1, 'W', ','], [1, 'W', '.'], [1, 'W', ';'], [1, 'W', '/'], [1.25, 'L', '⇧'], [1, 'W', '↑'], [1, 'B', 'FN']]);
+addKeyRow( 0.130, [[1.25, 'L', 'CTRL'], [1.25, 'B', 'WIN'], [1.25, 'B', 'ALT'], [6.75, 'P', ''], [1.5, 'B', 'ALTGR'], [1.5, 'B', 'CTRL'], [1, 'W', '←'], [1, 'W', '↓'], [1, 'W', '→']]);
 
 kbGrp.position.set(-0.02, 0.012, 0.5);
 kbGrp.rotation.x = 0.06;
