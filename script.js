@@ -251,17 +251,17 @@ function makePlant(x, y, z, s = 1, potColor = C.pink, leafColor = C.mint) {
 
 // ----- Base, piso de madeira (amarração real com rejunte sombreado) e paredes -----
 box(6, 0.3, 6, C.pearl, 0, -0.15, 0);
-// Camada de rejunte/fundo escuro de madeira sob as tábuas (evita linhas brancas entre as tábuas)
-const subFloor = new THREE.Mesh(new THREE.BoxGeometry(5.72, 0.04, 5.72), createMat(0xBA8968, 0.95, 0));
+// Camada de rejunte/fundo de madeira bege-rosado sob as tábuas (evita linhas brancas entre as tábuas)
+const subFloor = new THREE.Mesh(new THREE.BoxGeometry(5.72, 0.04, 5.72), createMat(0xAD8E80, 0.95, 0));
 subFloor.position.set(0.14, 0.015, 0.14);
 subFloor.receiveShadow = true;
 roomGroup.add(subFloor);
 
-// Textura sutil de veios de madeira pêssego pastel
+// Textura sutil de veios de madeira clara bege-rosada (fiel à imagem)
 function makeWoodMat(hex) {
   const tex = canvasTex(256, 64, (g, w, h) => {
     g.fillStyle = hex; g.fillRect(0, 0, w, h);
-    g.strokeStyle = 'rgba(155, 95, 60, 0.09)';
+    g.strokeStyle = 'rgba(135, 95, 78, 0.065)';
     g.lineWidth = 2;
     for (let y = 4; y < h; y += 7) {
       g.beginPath(); g.moveTo(0, y);
@@ -269,9 +269,9 @@ function makeWoodMat(hex) {
       g.stroke();
     }
   });
-  return new THREE.MeshStandardMaterial({ map: tex, roughness: 0.72, metalness: 0.02 });
+  return new THREE.MeshStandardMaterial({ map: tex, roughness: 0.76, metalness: 0.02 });
 }
-const plankMats = ['#F2C3A3', '#EEBC9B', '#F4C7A9', '#ECB694'].map(makeWoodMat);
+const plankMats = ['#E5C8BA', '#DFC0B2', '#E9CEC1', '#DABAB0'].map(makeWoodMat);
 
 // Amarração real de piso de madeira: tábuas de comprimento padrão (1.9) alternadas 1/3 por fileira
 const PLANK_LEN = 1.9;
