@@ -870,34 +870,42 @@ function makeScreenTexture() {
   const bg = g.createLinearGradient(0, 0, 1024, 576);
   bg.addColorStop(0, '#CBE4F9'); bg.addColorStop(0.5, '#E4D9FF'); bg.addColorStop(1, '#FFB7D5');
   g.fillStyle = bg; g.fillRect(0, 0, 1024, 576);
-  // ícones de pasta
-  const icons = [['Projetos', '📁'], ['Sobre', '📄'], ['Skills', '💿'], ['Contato', '✉️']];
-  g.textAlign = 'center';
-  icons.forEach(([name, emo], i) => {
-    const x = 80, y = 70 + i * 120;
-    g.font = '56px sans-serif'; g.fillStyle = '#000'; g.fillText(emo, x, y + 20);
-    g.font = 'bold 20px monospace'; g.fillStyle = '#23272F'; g.fillText(name, x, y + 52);
-  });
-  // janela central
+  // janela centralizada
   g.fillStyle = '#FFFDF9'; g.strokeStyle = '#23272F'; g.lineWidth = 4;
-  g.fillRect(300, 130, 460, 260); g.strokeRect(300, 130, 460, 260);
-  const bar = g.createLinearGradient(300, 0, 760, 0);
+  g.fillRect(282, 130, 460, 260); g.strokeRect(282, 130, 460, 260);
+  const bar = g.createLinearGradient(282, 0, 742, 0);
   bar.addColorStop(0, '#FFB7D5'); bar.addColorStop(1, '#CBE4F9');
-  g.fillStyle = bar; g.fillRect(300, 130, 460, 44); g.strokeRect(300, 130, 460, 44);
+  g.fillStyle = bar; g.fillRect(282, 130, 460, 44); g.strokeRect(282, 130, 460, 44);
   g.fillStyle = '#23272F'; g.textAlign = 'left'; g.font = 'bold 22px monospace';
-  g.fillText('BENJAMIN.EXE ✦', 316, 160);
-  g.font = 'bold 34px monospace'; g.fillText('Hello, world!', 330, 240);
+  g.fillText('BENJAMIN.EXE ✦', 298, 160);
+  g.font = 'bold 34px monospace'; g.fillText('Hello, world!', 312, 240);
   g.font = '22px monospace'; g.fillStyle = '#5B84B1';
-  g.fillText('Front-End & Creative Dev', 330, 285);
-  g.fillText('> clique para ver projetos_', 330, 330);
+  g.fillText('Front-End & Creative Dev', 312, 285);
+  g.fillText('> clique para ver projetos_', 312, 330);
   // barra de tarefas
   g.fillStyle = '#D8DEE9'; g.fillRect(0, 526, 1024, 50);
   g.fillStyle = '#5B84B1'; g.fillRect(8, 532, 130, 38);
   g.fillStyle = '#fff'; g.font = 'bold 22px monospace'; g.fillText('✦ start', 24, 559);
-  g.fillStyle = '#23272F'; g.textAlign = 'right'; g.fillText('00:00', 1010, 559);
   const tex = new THREE.CanvasTexture(c);
   tex.colorSpace = THREE.SRGBColorSpace;
   tex.anisotropy = 4;
+
+  // Relógio em tempo real no fuso de Brasília (America/Sao_Paulo)
+  const brFmt = new Intl.DateTimeFormat('pt-BR', {
+    timeZone: 'America/Sao_Paulo', hour: '2-digit', minute: '2-digit', hour12: false
+  });
+  let lastClock = '';
+  function updateClock() {
+    const nowStr = brFmt.format(new Date());
+    if (nowStr === lastClock) return;
+    lastClock = nowStr;
+    g.fillStyle = '#D8DEE9'; g.fillRect(880, 526, 144, 50);
+    g.fillStyle = '#23272F'; g.font = 'bold 22px monospace'; g.textAlign = 'right';
+    g.fillText(nowStr, 1010, 559);
+    tex.needsUpdate = true;
+  }
+  updateClock();
+  setInterval(updateClock, 1000);
   return tex;
 }
 
@@ -1234,8 +1242,8 @@ makeRgbFan(0.165, 0xFFB7DF, 0.2, y0 + 0.4, -cd / 2 + ct + 0.044, [Math.PI / 2, 0
 // 1 fan RGB traseiro de exaustão na parede esquerda (-x, virado para +x)
 makeRgbFan(0.15, 0xD8B4FF, -cw / 2 + ct + 0.015, y0 + 0.38, -0.02, [0, 0, -Math.PI / 2]);
 
-// Luz interna RGB colorida (alcance curto para iluminar só o interior do gabinete sem estourar a parede)
-const pcGlow = new THREE.PointLight(0xFF6EC7, 1.4, 0.95);
+// Luz interna RGB colorida (-30% mais suave)
+const pcGlow = new THREE.PointLight(0xFF6EC7, 0.95, 0.9);
 pcGlow.position.set(0.0, y0 + 0.28, 0.02);
 tower.add(pcGlow);
 
@@ -1323,13 +1331,6 @@ cyl(0.06, 0.07, 0.3, C.pearl, -1.7, 1.5, -2.58);
   cyl(0.008, 0.008, 0.3, C.mint, -1.7 + dx, 1.8, -2.58);
   ball(0.05, 0.08, 0.05, C.pink, -1.7 + dx, 1.98 + i * 0.03, -2.58);
 });
-
-// Caneca (com pires)
-cyl(0.12, 0.12, 0.01, C.pearl, -1.6, 1.355, -1.95);
-cyl(0.08, 0.08, 0.12, C.cream, -1.6, 1.42, -1.95);
-const handle = new THREE.Mesh(new THREE.TorusGeometry(0.04, 0.012, 6, 12), createMat(C.cream, 0.6, 0));
-handle.position.set(-1.6, 1.42, -1.87); handle.rotation.y = Math.PI / 2;
-roomGroup.add(handle);
 
 // Estante baixa arredondada verde-sálvia e creme com livros (Sobre Mim)
 const shelfGroup = new THREE.Group();
@@ -1635,9 +1636,9 @@ function animate() {
   starParticles.position.y = Math.sin(t * 0.5) * 0.15;
   pcFans.forEach((f) => { f.rotation.y = t * 5; });
   // Ciclo RGB contínuo nas ventoinhas, fitas LED e luz interna do gabinete
-  pcGlow.color.setHSL((t * 0.12) % 1, 0.85, 0.65);
+  pcGlow.color.setHSL((t * 0.12) % 1, 0.85, 0.5);
   pcRgbMats.forEach((m) => {
-    m.color.setHSL(((t * 0.12) + m.userData.phase * 0.08) % 1, 0.85, 0.72);
+    m.color.setHSL(((t * 0.12) + m.userData.phase * 0.08) % 1, 0.85, 0.54);
   });
   if (fairyLightsOn) {
     fairyBulbs.forEach((b) => {
