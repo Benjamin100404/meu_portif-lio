@@ -300,8 +300,23 @@ for (let z = -2.7; z < 2.98; z += ROW_STEP) {
   }
   rowIdx++;
 }
-box(0.3, 4.2, 6, C.lilac, -2.85, 2.1, 0, roomGroup, 0.85);   // parede esquerda
-box(6, 4.2, 0.3, C.sky, 0, 2.1, -2.85, roomGroup, 0.85);     // parede do fundo
+box(0.3, 4.2, 6, 0xDDF2FA, -2.85, 2.1, 0, roomGroup, 0.85);   // parede esquerda
+box(6, 4.2, 0.3, 0xDDF2FA, 0, 2.1, -2.85, roomGroup, 0.85);     // parede do fundo
+// Papel de parede listrado exato da imagem aplicado nas duas paredes internas
+const wpTex = new THREE.TextureLoader().load('wallpaper.jpg');
+wpTex.colorSpace = THREE.SRGBColorSpace;
+wpTex.wrapS = THREE.RepeatWrapping;
+wpTex.wrapT = THREE.RepeatWrapping;
+wpTex.repeat.set(1.5, 1);
+const wpMat = new THREE.MeshStandardMaterial({ map: wpTex, roughness: 0.88, metalness: 0 });
+const wpLeft = new THREE.Mesh(new THREE.PlaneGeometry(5.7, 4.2), wpMat);
+wpLeft.rotation.y = Math.PI / 2;
+wpLeft.position.set(-2.698, 2.1, 0.15);
+wpLeft.receiveShadow = true;
+const wpBack = new THREE.Mesh(new THREE.PlaneGeometry(5.7, 4.2), wpMat);
+wpBack.position.set(0.15, 2.1, -2.698);
+wpBack.receiveShadow = true;
+roomGroup.add(wpLeft, wpBack);
 box(0.45, 0.2, 6.3, C.pearl, -2.9, 4.3, 0);                  // acabamento branco no topo
 box(6.15, 0.2, 0.45, C.pearl, 0.0, 4.3, -2.9);
 
