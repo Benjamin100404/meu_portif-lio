@@ -1,103 +1,119 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+import { CSS3DRenderer, CSS3DObject } from 'three/addons/renderers/CSS3DRenderer.js';
 
 // ==========================================
 // 1. CONTEÚDO DOS MODAIS
 // ==========================================
 const PORTFOLIO_DATA = {
   projetos: {
-    icon: '💻',
+    icon: '',
     title: 'MEUS_SITES.EXE',
     html: `
       <p>Sites que eu criei. Clique para abrir e navegar:</p>
       <div class="card-grid">
         <div class="project-card">
-          <h3>✦ CMKT | Agência Criativa</h3>
+          <h3>CMKT | Agência Criativa</h3>
           <p>Site institucional de uma agência criativa de branding, design e audiovisual.</p>
           <a class="project-link" href="https://cmkt-six.vercel.app/" target="_blank" rel="noopener">ABRIR SITE ↗</a>
         </div>
       </div>`
   }, sobre: {
-    icon: '📚',
+    icon: '',
     title: 'README_BENJAMIN.TXT',
     html: `
-      <p>Olá! Me chamo <strong>Benjamin</strong> e sou desenvolvedor <strong>Front-End</strong>, com foco em designs criativos e códigos limpos.</p>
+      <p>Olá! Me chamo <strong>Benjamin</strong> e sou desenvolvedor <strong>Front-End</strong>, com foco em design criativo e código limpo.</p>
       <br>
       <div class="project-card" style="background:#F4F8FF;">
-        <h3>🎓 Formação</h3>
+        <h3>Formação</h3>
         <p style="margin-top:8px;">Sou formado em <strong>Análise e Desenvolvimento de Sistemas</strong> pela <strong>Universidade Paulista</strong>.</p>
       </div>
       <br>
       <div class="project-card">
-        <h3>✨ Como me inspiro</h3>
+        <h3>Como me inspiro</h3>
         <ul style="margin-left:18px;margin-top:8px;">
           <li><strong>Moda & Cultura Pop</strong> — referências visuais retrô, pixel art, Y2K e design interativo.</li>
           <li><strong>Games & Mundos Criativos</strong> — observando interfaces, cores e experiências de usuário fora do comum.</li>
           <li><strong>Exploração Visual</strong> — testando novas paletas, microinterações e ideias diferentes a cada projeto.</li>
         </ul>
+      </div>
+      <br>
+      <div class="project-card" style="background:#F4F8FF;">
+        <h3>Linguagens & Tecnologias</h3>
+        <div class="tag-row">
+          <span class="sticker-tag">HTML5</span>
+          <span class="sticker-tag">CSS3</span>
+          <span class="sticker-tag">JavaScript</span>
+          <span class="sticker-tag">TypeScript</span>
+          <span class="sticker-tag">React</span>
+          <span class="sticker-tag">Next.js</span>
+          <span class="sticker-tag">Tailwind CSS</span>
+          <span class="sticker-tag">Three.js</span>
+          <span class="sticker-tag">Git</span>
+        </div>
       </div>`
   }, skills: {
-    icon: '📱',
+    icon: '',
     title: 'INVENTARIO_SKILLS.SYS',
     html: `
       <p>Stickers colecionáveis de tecnologias que uso no dia a dia:</p>
       <br>
-      <h4>🎀 Front-End</h4>
+      <h4>Front-End</h4>
       <div class="tag-row" style="margin-bottom:16px;">
         <span class="sticker-tag">HTML5</span><span class="sticker-tag">CSS3</span>
         <span class="sticker-tag">JS / TS</span><span class="sticker-tag">React</span>
         <span class="sticker-tag">Next.js</span><span class="sticker-tag">Vue.js</span>
         <span class="sticker-tag">Tailwind</span><span class="sticker-tag">Three.js</span>
       </div>
-      <h4>💿 Back-End & IA</h4>
+      <h4>Back-End & IA</h4>
       <div class="tag-row" style="margin-bottom:16px;">
         <span class="sticker-tag">Python</span><span class="sticker-tag">LangChain</span>
         <span class="sticker-tag">Node.js</span><span class="sticker-tag">PHP</span>
         <span class="sticker-tag">MySQL</span><span class="sticker-tag">PostgreSQL</span>
       </div>
-      <h4>☁️ DevOps / Cloud</h4>
+      <h4>DevOps / Cloud</h4>
       <div class="tag-row">
         <span class="sticker-tag">Docker</span><span class="sticker-tag">Kubernetes</span>
         <span class="sticker-tag">Firebase</span><span class="sticker-tag">Supabase</span>
       </div>`
   },
   contato: {
-    icon: '✉️',
+    icon: '',
     title: 'MENSAGEM_DIRETA.MSG',
     html: `
-      <p>Quer trocar uma ideia sobre desenvolvimento, freelas ou projetos criativos? Me chama por aqui:</p>
+      <p>Quer trocar uma ideia sobre desenvolvimento, freelas ou projetos criativos? Fale comigo por aqui:</p>
       <div class="contact-box">
         <div class="contact-item">
-          <span>📧 seu-email@exemplo.com</span>
+          <span>E-mail: seu-email@exemplo.com</span>
           <button class="y2k-btn" id="copy-email">COPIAR</button>
         </div>
         <a href="https://github.com/SEU_USUARIO" target="_blank" rel="noopener" class="contact-item">
-          <span>🐙 GitHub: @SEU_USUARIO</span><span>ABRIR ↗</span>
+          <span>GitHub: @SEU_USUARIO</span><span>ABRIR ↗</span>
         </a>
         <a href="mailto:seu-email@exemplo.com" class="contact-item">
-          <span>💌 Enviar e-mail</span><span>ABRIR ↗</span>
+          <span>Enviar e-mail</span><span>ABRIR ↗</span>
         </a>
         <a href="https://www.linkedin.com/search/results/people/?keywords=Benjamin%20Brito" target="_blank" rel="noopener" class="contact-item">
-          <span>💼 LinkedIn</span><span>ABRIR ↗</span>
+          <span>LinkedIn</span><span>ABRIR ↗</span>
         </a>
       </div>`
   },
   vibe: {
-    icon: '💿',
+    icon: '',
     title: 'DREAM_PLAYER_2000.WAV',
     html: `
       <p>Modo <strong>Dreamcore × Heisei Retro</strong>.</p>
       <br>
-      <button class="y2k-btn" id="modal-audio-btn">🎵 LIGAR / DESLIGAR DREAM_SYNTH</button>
+      <button class="y2k-btn" id="modal-audio-btn">LIGAR / DESLIGAR DREAM_SYNTH</button>
       <br>
       <p>Trilha ambiente gerada em tempo real via <em>Web Audio API</em>, sem arquivos externos.</p>
       <br>
       <p>Inspirações: NewJeans (Y2K / Heisei), ILLIT (Dreamcore / Coquette), Olivia Rodrigo (experiência interativa).</p>
       <div class="tag-row">
-        <span class="sticker-tag">✦ Y2K Nostalgia</span>
-        <span class="sticker-tag">✦ Dreamcore Pastel</span>
-        <span class="sticker-tag">✦ Interactive 3D</span>
+        <span class="sticker-tag">Y2K Nostalgia</span>
+        <span class="sticker-tag">Dreamcore Pastel</span>
+        <span class="sticker-tag">Interactive 3D</span>
       </div>`
   }
 };
@@ -119,6 +135,16 @@ renderer.setSize(window.innerWidth, window.innerHeight);
 renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+// Camada CSS3D para rodar o clipe do YouTube dentro da tela 3D do monitor esquerdo
+const cssScene = new THREE.Scene();
+const cssRenderer = new CSS3DRenderer();
+cssRenderer.setSize(window.innerWidth, window.innerHeight);
+cssRenderer.domElement.style.position = 'fixed';
+cssRenderer.domElement.style.inset = '0';
+cssRenderer.domElement.style.pointerEvents = 'none';
+cssRenderer.domElement.style.zIndex = '2';
+document.body.appendChild(cssRenderer.domElement);
 
 const controls = new OrbitControls(camera, renderer.domElement);
 controls.target.copy(DEFAULT_TARGET);
@@ -479,53 +505,49 @@ rug.scale.set(0.65, 0.4, 0.65);
 rug.position.set(-0.85, 0.065, -0.85);
 roomGroup.add(rug);
 
-// ----- Cinnamoroll dormindo na lua crescente (fiel ao 3D, no lugar do tapete de flor e do gato) -----
+// ----- Cinnamoroll dormindo na lua crescente (100% fiel ao modelo 3D) -----
 const cinnaSpot = new THREE.Group();
 const CINNA_WHITE = 0xFFFDFB;
-const CINNA_HAT = 0x9BB7DC;
-const CINNA_MOON = 0xFBE69B;
+const CINNA_HAT = 0x9CB8DF;
+const CINNA_MOON = 0xFCE69C;
 const CINNA_STAR = 0xFDE896;
 
-const cinnaMat = createMat(CINNA_WHITE, 0.78, 0.02);
+const cinnaMat = createMat(CINNA_WHITE, 0.75, 0.02);
 const hatMat = createMat(CINNA_HAT, 0.72, 0.02);
-const moonMat = createMat(CINNA_MOON, 0.75, 0.02);
+const moonMat = createMat(CINNA_MOON, 0.72, 0.02);
 const starMat = new THREE.MeshStandardMaterial({
-  color: CINNA_STAR, emissive: 0xF7D76E, emissiveIntensity: 0.28, roughness: 0.65, metalness: 0.02
+  color: CINNA_STAR, emissive: 0xF7D76E, emissiveIntensity: 0.25, roughness: 0.62, metalness: 0.02
 });
 
-// 1) Lua crescente amarela fofinha (berço 3D feito com tubo curvo de espessura variável)
-const moonCurve = new THREE.CatmullRomCurve3([
-  new THREE.Vector3(-0.04, 0.68, -0.02),
-  new THREE.Vector3(-0.22, 0.52, -0.02),
-  new THREE.Vector3(-0.26, 0.28, 0.0),
-  new THREE.Vector3(-0.14, 0.11, 0.02),
-  new THREE.Vector3(0.08, 0.08, 0.03),
-  new THREE.Vector3(0.28, 0.16, 0.02),
-  new THREE.Vector3(0.39, 0.30, 0.0)
-]);
-const moonPts = moonCurve.getPoints(36);
-moonPts.forEach((pt, idx) => {
-  const t = idx / (moonPts.length - 1);
-  // Mais gordinha no meio e afinando nas duas pontas da lua crescente
-  const r = 0.032 + Math.sin(t * Math.PI) * 0.125;
-  const seg = new THREE.Mesh(new THREE.SphereGeometry(r, 18, 14), moonMat);
-  seg.position.copy(pt);
-  seg.scale.set(1, 0.92, 0.85);
-  seg.castShadow = true;
-  seg.receiveShadow = true;
-  cinnaSpot.add(seg);
-});
+// 1) Lua crescente amarela perfeitamente lisa e gordinha (ExtrudeGeometry com bevel largo)
+const moonShape = new THREE.Shape();
+moonShape.moveTo(-0.02, 0.72);
+moonShape.bezierCurveTo(-0.36, 0.56, -0.44, 0.14, -0.10, -0.02);
+moonShape.bezierCurveTo(0.14, -0.08, 0.38, 0.06, 0.45, 0.28);
+moonShape.bezierCurveTo(0.32, 0.14, 0.12, 0.08, -0.04, 0.14);
+moonShape.bezierCurveTo(-0.22, 0.22, -0.22, 0.52, -0.02, 0.72);
+moonShape.closePath();
 
-// Estrelinha amarela pendurada na ponta superior da lua
+const moonGeo = new THREE.ExtrudeGeometry(moonShape, {
+  depth: 0.14, bevelEnabled: true, bevelThickness: 0.075, bevelSize: 0.065, bevelSegments: 8, curveSegments: 32
+});
+moonGeo.translate(0, 0, -0.07);
+const moonMesh = new THREE.Mesh(moonGeo, moonMat);
+moonMesh.position.y = 0.08;
+moonMesh.castShadow = true;
+moonMesh.receiveShadow = true;
+cinnaSpot.add(moonMesh);
+
+// Estrelinha amarela gordinha pendurada na ponta superior da lua
 const starPivot = new THREE.Group();
-starPivot.position.set(-0.04, 0.65, -0.02);
+starPivot.position.set(-0.02, 0.71, 0.0);
 const ringHook = new THREE.Mesh(new THREE.TorusGeometry(0.014, 0.0035, 8, 16), createMat(0xE6C667, 0.4, 0.6));
-ringHook.position.y = -0.018;
+ringHook.position.y = -0.015;
 starPivot.add(ringHook);
 
 const starShape = new THREE.Shape();
 for (let i = 0; i < 10; i++) {
-  const rad = i % 2 === 0 ? 0.072 : 0.034;
+  const rad = i % 2 === 0 ? 0.07 : 0.036;
   const ang = (i * Math.PI) / 5 - Math.PI / 2;
   const sx = Math.cos(ang) * rad;
   const sy = Math.sin(ang) * rad;
@@ -534,7 +556,7 @@ for (let i = 0; i < 10; i++) {
 }
 starShape.closePath();
 const starGeo = new THREE.ExtrudeGeometry(starShape, {
-  depth: 0.022, bevelEnabled: true, bevelThickness: 0.012, bevelSize: 0.01, bevelSegments: 3
+  depth: 0.022, bevelEnabled: true, bevelThickness: 0.015, bevelSize: 0.012, bevelSegments: 4
 });
 starGeo.center();
 const starMesh = new THREE.Mesh(starGeo, starMat);
@@ -543,24 +565,23 @@ starMesh.castShadow = true;
 starPivot.add(starMesh);
 cinnaSpot.add(starPivot);
 
-// 2) Cinnamoroll dormindo aconchegado dentro da curva da lua
+// 2) Cinnamoroll dormindo aconchegado no meio da lua
 const cinnamoroll = new THREE.Group();
-cinnamoroll.position.set(0.03, 0.18, 0.04);
+cinnamoroll.position.set(0.04, 0.195, 0.02);
 
-// Corpinho deitado fofinho (com respiração suave)
+// Corpinho gordinho deitado para a direita (com respiração suave)
 const cinnaBody = new THREE.Group();
-const cBodyMesh = new THREE.Mesh(new THREE.SphereGeometry(1, 24, 18), cinnaMat);
-cBodyMesh.scale.set(0.115, 0.088, 0.135);
-cBodyMesh.position.set(0.06, 0.065, -0.03);
-cBodyMesh.rotation.set(0.1, -0.45, -0.1);
+const cBodyMesh = new THREE.Mesh(new THREE.SphereGeometry(1, 28, 20), cinnaMat);
+cBodyMesh.scale.set(0.115, 0.088, 0.105);
+cBodyMesh.position.set(0.11, 0.075, -0.01);
+cBodyMesh.rotation.set(0.05, -0.2, -0.15);
 cBodyMesh.castShadow = true;
 cinnaBody.add(cBodyMesh);
 
-// Patinhas fofinhas (dianteiras e traseira)
+// Patinha dianteira apoiada na lua + patinha traseira dobradinha
 [
-  [0.01, 0.028, 0.065, 0.036, 0.026, 0.046, 0.2],
-  [0.12, 0.025, 0.035, 0.036, 0.026, 0.046, -0.3],
-  [0.14, 0.032, -0.08, 0.038, 0.028, 0.048, -0.5]
+  [0.045, 0.032, 0.045, 0.042, 0.026, 0.038, 0.25],
+  [0.18, 0.032, 0.035, 0.042, 0.028, 0.042, -0.25]
 ].forEach(([px, py, pz, sx, sy, sz, ry]) => {
   const paw = new THREE.Mesh(new THREE.SphereGeometry(1, 16, 12), cinnaMat);
   paw.scale.set(sx, sy, sz);
@@ -570,86 +591,88 @@ cinnaBody.add(cBodyMesh);
   cinnaBody.add(paw);
 });
 
-// Rabinho enrolado (rolinho de canela) atrás
-const cinnaTail = new THREE.Mesh(new THREE.SphereGeometry(1, 16, 12), cinnaMat);
-cinnaTail.scale.set(0.048, 0.042, 0.048);
-cinnaTail.position.set(0.16, 0.09, -0.11);
+// Rabinho gordinho enrolado atrás
+const cinnaTail = new THREE.Mesh(new THREE.SphereGeometry(1, 18, 14), cinnaMat);
+cinnaTail.scale.set(0.052, 0.046, 0.048);
+cinnaTail.position.set(0.22, 0.115, -0.025);
 cinnaTail.castShadow = true;
 cinnaBody.add(cinnaTail);
 cinnamoroll.add(cinnaBody);
 
-// Cabecinha fofa com rostinho dormindo (olhinhos e boquinha ":3" azul bebê + bochechas rosa)
+// Cabecinha mochi fofa com rostinho dormindo (em SphereGeometry, u=0.25 = frente +z)
 const cinnaFaceTex = canvasTex(512, 256, (g, w, h) => {
   g.fillStyle = '#FFFDFB'; g.fillRect(0, 0, w, h);
   // Bochechas rosa pastel
-  g.fillStyle = '#F8B4CB';
-  g.beginPath(); g.ellipse(90, 152, 16, 13, 0, 0, Math.PI * 2); g.fill();
-  g.beginPath(); g.ellipse(166, 152, 16, 13, 0, 0, Math.PI * 2); g.fill();
+  g.fillStyle = '#F7B4CB';
+  g.beginPath(); g.ellipse(86, 152, 16, 14, 0, 0, Math.PI * 2); g.fill();
+  g.beginPath(); g.ellipse(170, 152, 16, 14, 0, 0, Math.PI * 2); g.fill();
   // Olhinhos fechados azul bebê (tracinhos suaves levemente inclinados)
-  g.strokeStyle = '#8AD6F8'; g.lineWidth = 6.5; g.lineCap = 'round';
-  g.beginPath(); g.moveTo(95, 136); g.lineTo(114, 131); g.stroke();
-  g.beginPath(); g.moveTo(142, 131); g.lineTo(161, 136); g.stroke();
+  g.strokeStyle = '#8AD6F8'; g.lineWidth = 7; g.lineCap = 'round';
+  g.beginPath(); g.moveTo(90, 138); g.lineTo(111, 130); g.stroke();
+  g.beginPath(); g.moveTo(145, 130); g.lineTo(166, 138); g.stroke();
   // Boquinha ":3" azul bebê
-  g.lineWidth = 5.5;
-  g.beginPath(); g.arc(121, 146, 7.5, 0, Math.PI); g.stroke();
-  g.beginPath(); g.arc(135, 146, 7.5, 0, Math.PI); g.stroke();
+  g.lineWidth = 6;
+  g.beginPath(); g.arc(121, 145, 7.5, 0, Math.PI); g.stroke();
+  g.beginPath(); g.arc(135, 145, 7.5, 0, Math.PI); g.stroke();
 });
 
 const cinnaHeadGrp = new THREE.Group();
-cinnaHeadGrp.position.set(-0.04, 0.145, 0.055);
-cinnaHeadGrp.rotation.set(0.12, 0.2, 0.18);
+cinnaHeadGrp.position.set(-0.04, 0.145, 0.02);
+cinnaHeadGrp.rotation.set(0.08, 0.05, 0.24); // inclina a cabecinha dormindo para a esquerda
 
 const cHeadMesh = new THREE.Mesh(
   new THREE.SphereGeometry(1, 32, 24),
-  new THREE.MeshStandardMaterial({ map: cinnaFaceTex, roughness: 0.78, metalness: 0.02 })
+  new THREE.MeshStandardMaterial({ map: cinnaFaceTex, roughness: 0.76, metalness: 0.02 })
 );
-cHeadMesh.scale.set(0.135, 0.112, 0.118);
-cHeadMesh.rotation.y = -Math.PI / 2; // alinha u=0.25 com +z (frente)
-cHeadMesh.castShadow = true;
+cHeadMesh.scale.set(0.142, 0.115, 0.118);
+cHeadMesh.castShadow = true; // sem rotation.y: u=0.25 já aponta exatamente para +z (frente)!
 cinnaHeadGrp.add(cHeadMesh);
 
-// Orelhas grandes e fofas do Cinnamoroll (esquerda caída e direita dobrada perto da bochecha)
-const cEarL = new THREE.Mesh(new THREE.SphereGeometry(1, 20, 16), cinnaMat);
-cEarL.scale.set(0.055, 0.13, 0.052);
-cEarL.position.set(-0.145, -0.035, 0.02);
-cEarL.rotation.set(0.15, 0, -0.45);
+// Orelhas grandes e gordinhas: esquerda caindo na lua, direita dobrada na bochecha
+const earGeo = new THREE.SphereGeometry(1, 22, 16);
+const cEarL = new THREE.Mesh(earGeo, cinnaMat);
+cEarL.scale.set(0.056, 0.132, 0.054);
+cEarL.position.set(-0.148, -0.042, 0.018);
+cEarL.rotation.set(0.15, 0, -0.35);
 cEarL.castShadow = true;
 
-const cEarR = new THREE.Mesh(new THREE.SphereGeometry(1, 20, 16), cinnaMat);
-cEarR.scale.set(0.058, 0.125, 0.055);
-cEarR.position.set(0.135, -0.01, 0.05);
-cEarR.rotation.set(0.25, 0, 0.55);
+const cEarR = new THREE.Mesh(earGeo, cinnaMat);
+cEarR.scale.set(0.062, 0.118, 0.06);
+cEarR.position.set(0.128, -0.02, 0.048);
+cEarR.rotation.set(0.32, -0.15, 0.65);
 cEarR.castShadow = true;
 cinnaHeadGrp.add(cEarL, cEarR);
 
-// Touca de dormir azul pastel com pontinha caída + pompom branco na ponta
+// Touca de dormir azul pastel lisa (cúpula + cone curvado contínuo + pompom branco)
 const hatCap = new THREE.Mesh(
-  new THREE.SphereGeometry(1, 24, 18, 0, Math.PI * 2, 0, Math.PI * 0.56),
+  new THREE.SphereGeometry(1, 28, 20, 0, Math.PI * 2, 0, Math.PI * 0.54),
   hatMat
 );
-hatCap.scale.set(0.142, 0.135, 0.126);
-hatCap.position.set(0.005, 0.015, -0.005);
-hatCap.rotation.set(-0.12, 0, -0.22);
+hatCap.scale.set(0.148, 0.145, 0.125);
+hatCap.position.set(0.0, 0.018, -0.004);
+hatCap.rotation.set(-0.1, 0, -0.16);
 hatCap.castShadow = true;
 cinnaHeadGrp.add(hatCap);
 
-const hatTailCurve = new THREE.CatmullRomCurve3([
-  new THREE.Vector3(0.03, 0.12, -0.02),
-  new THREE.Vector3(0.13, 0.095, -0.02),
-  new THREE.Vector3(0.21, 0.035, -0.01),
-  new THREE.Vector3(0.265, 0.025, 0.0)
-]);
-const hatTailPts = hatTailCurve.getPoints(16);
-hatTailPts.forEach((hp2, hi) => {
-  const hr = 0.058 * (1 - hi / (hatTailPts.length + 2)) + 0.012;
-  const hSeg = new THREE.Mesh(new THREE.SphereGeometry(hr, 12, 10), hatMat);
-  hSeg.position.copy(hp2);
-  hSeg.castShadow = true;
-  cinnaHeadGrp.add(hSeg);
-});
+// Ponta da touca em forma de cone contínuo curvado (liso, sem bolinhas)
+const hatTipGeo = new THREE.ConeGeometry(0.068, 0.26, 20, 14);
+const posAttr = hatTipGeo.attributes.position;
+for (let i = 0; i < posAttr.count; i++) {
+  const py = posAttr.getY(i); // de -0.13 (base) até +0.13 (ponta)
+  const t = (py + 0.13) / 0.26;
+  // Curva suave para baixo e depois pontinha levantada
+  posAttr.setX(i, posAttr.getX(i) + Math.sin(t * Math.PI) * 0.035);
+  posAttr.setZ(i, posAttr.getZ(i) - t * t * 0.02);
+}
+hatTipGeo.computeVertexNormals();
+const hatTip = new THREE.Mesh(hatTipGeo, hatMat);
+hatTip.position.set(0.145, 0.115, -0.015);
+hatTip.rotation.z = -1.68;
+hatTip.castShadow = true;
+cinnaHeadGrp.add(hatTip);
 
-const hatPom = new THREE.Mesh(new THREE.SphereGeometry(0.024, 14, 12), cinnaMat);
-hatPom.position.set(0.278, 0.025, 0.002);
+const hatPom = new THREE.Mesh(new THREE.SphereGeometry(0.024, 16, 12), cinnaMat);
+hatPom.position.set(0.285, 0.095, -0.032);
 hatPom.castShadow = true;
 cinnaHeadGrp.add(hatPom);
 
@@ -984,19 +1007,12 @@ pcGroup.position.set(-2.55, 1.35, -1.4);
 pcGroup.rotation.y = Math.PI / 2;
 registerInteractive(pcGroup, 'projetos', 'Projetos & Apps', new THREE.Vector3(3.2, 1.2, 0.6), 0.8);
 
-// Monitor vertical (decorativo, pôr do sol pastel)
+// Monitor vertical esquerdo (rodando o clipe do YouTube)
 const pm = new THREE.Group();
 const pmFrame = new THREE.Mesh(new THREE.BoxGeometry(0.62, 1.0, 0.08), createMat(C.pearl, 0.4, 0.1));
 pmFrame.position.y = 0.85;
-const sunsetTex = canvasTex(256, 448, (g, w, h) => {
-  const gr = g.createLinearGradient(0, 0, 0, h);
-  gr.addColorStop(0, '#FFB7D5'); gr.addColorStop(0.5, '#E4D9FF'); gr.addColorStop(1, '#CBE4F9');
-  g.fillStyle = gr; g.fillRect(0, 0, w, h);
-  g.fillStyle = 'rgba(255,255,255,0.6)';
-  [[60, 300, 70, 22], [170, 360, 80, 24], [120, 150, 60, 18]].forEach(([x, y, rx, ry]) => { g.beginPath(); g.ellipse(x, y, rx, ry, 0, 0, 7); g.fill(); });
-});
-const pmScreen = new THREE.Mesh(new THREE.PlaneGeometry(0.54, 0.92), new THREE.MeshBasicMaterial({ map: sunsetTex }));
-pmScreen.position.set(0, 0.85, 0.045);
+const pmScreen = new THREE.Mesh(new THREE.PlaneGeometry(0.54, 0.92), new THREE.MeshBasicMaterial({ color: 0x161822 }));
+pmScreen.position.set(0, 0.85, 0.042);
 const pmStand = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.3, 0.1), createMat(C.silver, 0.3, 0.6));
 pmStand.position.y = 0.2;
 const pmBase = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.04, 0.3), createMat(C.silver, 0.3, 0.6));
@@ -1005,6 +1021,29 @@ pm.add(pmFrame, pmScreen, pmStand, pmBase);
 pm.position.set(-2.55, 1.35, -0.1);
 pm.rotation.y = Math.PI / 2;
 roomGroup.add(pm);
+
+// Iframe real do YouTube encaixado na tela 3D do monitor esquerdo (270x460px * 0.002 = 0.54x0.92)
+const ytWrap = document.createElement('div');
+ytWrap.style.width = '270px';
+ytWrap.style.height = '460px';
+ytWrap.style.background = '#161822';
+ytWrap.style.borderRadius = '8px';
+ytWrap.style.overflow = 'hidden';
+ytWrap.style.pointerEvents = 'auto';
+const ytIframe = document.createElement('iframe');
+ytIframe.src = 'https://www.youtube.com/embed/lOpdrEgmYzY?autoplay=1&mute=1&loop=1&playlist=lOpdrEgmYzY&playsinline=1&rel=0';
+ytIframe.style.width = '100%';
+ytIframe.style.height = '100%';
+ytIframe.style.border = 'none';
+ytIframe.allow = 'autoplay; encrypted-media; picture-in-picture';
+ytIframe.allowFullscreen = true;
+ytWrap.appendChild(ytIframe);
+
+const ytCssObj = new CSS3DObject(ytWrap);
+ytCssObj.position.set(-2.505, 2.20, -0.1);
+ytCssObj.rotation.y = Math.PI / 2;
+ytCssObj.scale.setScalar(0.002);
+cssScene.add(ytCssObj);
 
 // Gabinete Gamer Aquário Branco Real (vidro panorâmico sem coluna + hardware branco + fans RGB girando)
 const tower = new THREE.Group();
@@ -1585,6 +1624,8 @@ function animate() {
   controls.target.z = THREE.MathUtils.clamp(controls.target.z, -2.6, 2.6);
   controls.update();
   renderer.render(scene, camera);
+  cssRenderer.domElement.style.visibility = modalOverlay.classList.contains('hidden') ? 'visible' : 'hidden';
+  cssRenderer.render(cssScene, camera);
 }
 
 function onResize() {
@@ -1593,6 +1634,7 @@ function onResize() {
   camera.fov = camera.aspect < 0.8 ? 60 : 42;
   camera.updateProjectionMatrix();
   renderer.setSize(window.innerWidth, window.innerHeight);
+  cssRenderer.setSize(window.innerWidth, window.innerHeight);
 }
 window.addEventListener('resize', onResize);
 onResize();
