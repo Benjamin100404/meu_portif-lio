@@ -306,9 +306,9 @@ box(0.45, 0.2, 6.3, C.pearl, -2.9, 4.3, 0);                  // acabamento branc
 box(6.15, 0.2, 0.45, C.pearl, 0.0, 4.3, -2.9);
 
 // ----- Mesa em L (ala A na parede esquerda, ala B na parede do fundo) -----
-box(0.95, 0.1, 3.15, C.pearl, -2.225, 1.3, -1.125, roomGroup, 0.5);
+box(1.10, 0.1, 3.62, C.pearl, -2.15, 1.3, -0.89, roomGroup, 0.5);
 box(2.25, 0.1, 0.95, C.pearl, -0.625, 1.3, -2.225, roomGroup, 0.5);
-box(0.1, 1.25, 0.1, C.pearl, -1.82, 0.625, 0.36);      // perna ala A
+box(0.1, 1.25, 0.1, C.pearl, -1.68, 0.625, 0.83);      // perna ala A
 box(0.1, 1.25, 0.8, C.pearl, 0.42, 0.625, -2.2);      // painel ala B
 box(0.7, 0.015, 1.7, C.pink, -2.05, 1.3585, -1.4, roomGroup, 0.9).castShadow = false; // mousepad rosa
 
@@ -504,6 +504,178 @@ const puffGeo = new THREE.SphereGeometry(1, 24, 16);
 rug.scale.set(0.65, 0.4, 0.65);
 rug.position.set(-0.85, 0.065, -0.85);
 roomGroup.add(rug);
+
+// ----- LED Neon de parede: Cinnamoroll com fone e estrelas (clicável para acender/apagar) -----
+function makeCinnaNeonTex(isOn) {
+  return canvasTex(1024, 768, (g, w, h) => {
+    g.clearRect(0, 0, w, h);
+    g.lineCap = 'round';
+    g.lineJoin = 'round';
+
+    const glow = (col, blur) => {
+      g.shadowColor = isOn ? col : 'transparent';
+      g.shadowBlur = isOn ? blur : 0;
+    };
+    const strokeNeon = (col, glowCol, lw, blur) => {
+      g.strokeStyle = col;
+      g.lineWidth = lw;
+      glow(glowCol, blur);
+      g.stroke();
+    };
+    const drawStar = (cx, cy, rOut, rIn, rot) => {
+      g.beginPath();
+      for (let i = 0; i < 10; i++) {
+        const r = i % 2 === 0 ? rOut : rIn;
+        const a = rot + (i * Math.PI) / 5 - Math.PI / 2;
+        const px = cx + Math.cos(a) * r;
+        const py = cy + Math.sin(a) * r;
+        if (i === 0) g.moveTo(px, py); else g.lineTo(px, py);
+      }
+      g.closePath();
+      if (isOn) {
+        g.strokeStyle = '#1EB8FF';
+        g.lineWidth = 14;
+        glow('#00A6FF', 34);
+        g.stroke();
+      }
+      strokeNeon(isOn ? '#FFFFFF' : '#9CC9E0', '#29B6FF', 7, 14);
+    };
+
+    const whiteTube = isOn ? '#FFFFFF' : '#D9DCE4';
+    const whiteGlow = '#FFFFFF';
+    const pinkTube = isOn ? '#FF45E6' : '#B985B0';
+    const pinkGlow = '#FF1FE0';
+    const cheekTube = isOn ? '#FFA3CB' : '#C9A5B5';
+
+    // 1) 3 estrelas azul neon ao redor
+    drawStar(258, 345, 52, 24, -0.22);
+    drawStar(516, 152, 54, 25, 0.14);
+    drawStar(762, 515, 52, 24, 0.28);
+
+    // 2) Contorno branco neon do Cinnamoroll
+    // Orelha esquerda longa caída
+    g.beginPath();
+    g.moveTo(395, 368);
+    g.bezierCurveTo(320, 395, 225, 455, 226, 530);
+    g.bezierCurveTo(228, 590, 315, 608, 378, 520);
+    strokeNeon(whiteTube, whiteGlow, 9, 22);
+
+    // Orelha direita comprida esticada
+    g.beginPath();
+    g.moveTo(660, 340);
+    g.bezierCurveTo(735, 305, 865, 290, 886, 355);
+    g.bezierCurveTo(902, 408, 820, 445, 695, 435);
+    strokeNeon(whiteTube, whiteGlow, 9, 22);
+
+    // Contorno da cabeça
+    g.beginPath();
+    g.moveTo(395, 360);
+    g.bezierCurveTo(425, 285, 620, 285, 655, 355);
+    g.moveTo(378, 455);
+    g.bezierCurveTo(382, 545, 655, 545, 675, 450);
+    strokeNeon(whiteTube, whiteGlow, 9, 22);
+
+    // Olhinhos fechados e boquinha ":3"
+    g.beginPath();
+    g.moveTo(432, 418); g.lineTo(474, 414);
+    g.moveTo(572, 412); g.lineTo(614, 415);
+    // Boquinha ":3"
+    g.moveTo(498, 424);
+    g.bezierCurveTo(500, 442, 522, 442, 524, 426);
+    g.bezierCurveTo(526, 442, 548, 442, 550, 424);
+    strokeNeon(whiteTube, whiteGlow, 8, 16);
+
+    // Bochechas rosa suaves
+    [
+      [428, 454], [616, 450]
+    ].forEach(([bx, by]) => {
+      g.beginPath();
+      g.ellipse(bx, by, 26, 13, 0, 0, Math.PI * 2);
+      strokeNeon(cheekTube, '#FF7BB8', 7, 16);
+    });
+
+    // Corpinho sentado, patinhas e rabinho enrolado
+    g.beginPath();
+    // Lateral esquerda até o pezinho
+    g.moveTo(445, 522);
+    g.bezierCurveTo(405, 555, 398, 620, 428, 652);
+    g.bezierCurveTo(458, 672, 535, 668, 608, 668);
+    g.bezierCurveTo(665, 668, 692, 622, 662, 560);
+    g.lineTo(646, 510);
+    // Bracinho esquerdo e direito acenando/apoiado
+    g.moveTo(470, 562);
+    g.bezierCurveTo(495, 578, 502, 598, 476, 608);
+    g.moveTo(552, 524);
+    g.bezierCurveTo(556, 565, 588, 578, 596, 532);
+    // Pezinho direito oval
+    g.moveTo(648, 646);
+    g.ellipse(618, 642, 24, 34, 0.55, 0, Math.PI * 2);
+    // Rabinho enrolado atrás à direita
+    g.moveTo(668, 565);
+    g.bezierCurveTo(725, 558, 725, 635, 665, 632);
+    strokeNeon(whiteTube, whiteGlow, 9, 22);
+
+    // 3) Fone de ouvido neon magenta (arco duplo + conchas laterais)
+    g.beginPath();
+    g.moveTo(372, 430);
+    g.bezierCurveTo(390, 210, 660, 210, 682, 425);
+    strokeNeon(pinkTube, pinkGlow, 14, 30);
+
+    g.beginPath();
+    g.moveTo(390, 420);
+    g.bezierCurveTo(412, 248, 638, 248, 664, 418);
+    strokeNeon(isOn ? '#FF9CF2' : pinkTube, pinkGlow, 7, 16);
+
+    // Conchas esquerda e direita do fone
+    [
+      [366, 442, -0.22],
+      [682, 434, 0.18]
+    ].forEach(([hx, hy, rot]) => {
+      g.beginPath();
+      g.ellipse(hx, hy, 28, 54, rot, 0, Math.PI * 2);
+      g.fillStyle = isOn ? 'rgba(255, 50, 225, 0.35)' : 'rgba(180, 120, 170, 0.18)';
+      g.fill();
+      strokeNeon(pinkTube, pinkGlow, 11, 26);
+
+      g.beginPath();
+      g.ellipse(hx, hy, 15, 36, rot, 0, Math.PI * 2);
+      strokeNeon(isOn ? '#FFBDF6' : pinkTube, pinkGlow, 5, 12);
+    });
+  });
+}
+
+const neonOnTex = makeCinnaNeonTex(true);
+const neonOffTex = makeCinnaNeonTex(false);
+
+const cinnaNeonGroup = new THREE.Group();
+// Placa de acrílico transparente bem discreta na parede
+const neonBacking = new THREE.Mesh(
+  new THREE.BoxGeometry(0.015, 1.38, 1.84),
+  new THREE.MeshStandardMaterial({ color: 0xFFFFFF, transparent: true, opacity: 0.08, roughness: 0.1, metalness: 0.1 })
+);
+cinnaNeonGroup.add(neonBacking);
+
+const neonSignMat = new THREE.MeshBasicMaterial({ map: neonOnTex, transparent: true, side: THREE.DoubleSide });
+const neonSignFace = new THREE.Mesh(new THREE.PlaneGeometry(1.84, 1.38), neonSignMat);
+neonSignFace.rotation.y = Math.PI / 2;
+neonSignFace.position.x = 0.012;
+cinnaNeonGroup.add(neonSignFace);
+
+// Luz suave magenta/azul emitida na parede quando o LED está aceso
+const neonSignLight = new THREE.PointLight(0xFF7BE8, 2.8, 3.2);
+neonSignLight.position.set(0.32, 0, 0);
+cinnaNeonGroup.add(neonSignLight);
+
+cinnaNeonGroup.position.set(-2.68, 2.55, 1.65);
+
+let neonSignOn = true;
+function toggleCinnaNeon() {
+  neonSignOn = !neonSignOn;
+  neonSignMat.map = neonSignOn ? neonOnTex : neonOffTex;
+  neonSignMat.needsUpdate = true;
+  gsap.to(neonSignLight, { intensity: neonSignOn ? 2.8 : 0, duration: 0.35 });
+  cinnaNeonGroup.userData.label = neonSignOn ? 'LED Cinnamoroll (Clique p/ apagar)' : 'LED Cinnamoroll (Clique p/ acender)';
+}
 
 // ----- Janela (parede do fundo, direita) -----
 box(1.6, 1.7, 0.08, C.pearl, 1.7, 2.7, -2.68, roomGroup, 0.5);
@@ -1203,7 +1375,7 @@ picBook.add(picTop);
 addBook(0.24, 0.27, 0.055, 0x9BB5BE, 0, 0.355, 0.54);
 addBook(0.24, 0.26, 0.055, 0xD6A784, 0, 0.35, 0.475);
 
-shelfGroup.position.set(-2.28, 0, 1.72);
+shelfGroup.position.set(-2.28, 0, 1.76);
 registerInteractive(shelfGroup, 'sobre', 'Sobre Mim', new THREE.Vector3(3.2, 1.1, 0.5), 0.7);
 
 
@@ -1211,6 +1383,8 @@ registerInteractive(shelfGroup, 'sobre', 'Sobre Mim', new THREE.Vector3(3.2, 1.1
 wallShelfGroup.traverse((c) => { if (c.isMesh) c.castShadow = true; });
 roomGroup.add(wallShelfGroup);
 registerInteractive(fairyGroup, 'lights', 'Pisca-Pisca (Clique p/ apagar)', null);
+registerInteractive(cinnaNeonGroup, 'neonSign', 'LED Cinnamoroll (Clique p/ apagar)', null);
+cinnaNeonGroup.traverse((c) => { if (c.isMesh) c.castShadow = false; });
 applyFairyLights(true, true);
 // Partículas
 const particleCount = 70;
@@ -1263,6 +1437,9 @@ canvas.addEventListener('pointerup', (e) => {
     if (hit.userData.key === 'lights') {
       applyFairyLights(!fairyLightsOn);
       tooltipText.textContent = fairyGroup.userData.label;
+    } else if (hit.userData.key === 'neonSign') {
+      toggleCinnaNeon();
+      tooltipText.textContent = cinnaNeonGroup.userData.label;
     } else {
       focusAndOpenModal(hit.userData.key);
     }
@@ -1279,10 +1456,11 @@ function pickObject() {
 
 function setHover(obj) {
   if (hoveredObject === obj) return;
-  if (hoveredObject && hoveredObject.userData.key !== 'lights') gsap.to(hoveredObject.scale, { x: 1, y: 1, z: 1, duration: 0.2 });
+  const noScale = (o) => o.userData.key === 'lights' || o.userData.key === 'neonSign';
+  if (hoveredObject && !noScale(hoveredObject)) gsap.to(hoveredObject.scale, { x: 1, y: 1, z: 1, duration: 0.2 });
   hoveredObject = obj;
   if (obj) {
-    if (obj.userData.key !== 'lights') gsap.to(obj.scale, { x: 1.08, y: 1.08, z: 1.08, duration: 0.25 });
+    if (!noScale(obj)) gsap.to(obj.scale, { x: 1.08, y: 1.08, z: 1.08, duration: 0.25 });
     tooltipText.textContent = obj.userData.label;
     tooltip.classList.remove('hidden');
     document.body.style.cursor = 'pointer';
